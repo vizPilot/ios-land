@@ -20,6 +20,7 @@ set -uo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 TREE="${1:-${XNU7195:-$ROOT/xnu-7195-src}}"
 PATCHES="${PATCHDIR:-$ROOT/xnu/patches}"
+REF="${XNU7195_REF:-xnu-7195.141.2}"
 OUT="$(realpath -m "${2:-$ROOT/xnu-7195/rebase-report.csv}")"
 ERR="$(mktemp -t rebase-err.XXXXXX)"
 trap 'rm -f "$ERR"' EXIT
@@ -30,21 +31,44 @@ if [[ ! -d "$TREE/.git" ]]; then
 	exit 2
 fi
 
+# Work from a pristine checkout of the reference tag, without moving the
+# caller's branch. Restore whatever was checked out when we are done.
+ORIG_REF="$(git -C "$TREE" symbolic-ref -q --short HEAD || git -C "$TREE" rev-parse HEAD)"
+restore_tree() {
+	if git -C "$TREE" show-ref --verify --quiet "refs/heads/$ORIG_REF"; then
+		git -C "$TREE" checkout -q "$ORIG_REF" 2>/dev/null || true
+	else
+		git -C "$TREE" checkout -q --detach "$ORIG_REF" 2>/dev/null || true
+	fi
+}
+trap 'restore_tree; rm -f "$ERR"' EXIT
+
 cd "$TREE"
-# The tree is a dedicated clone; reset it so runs are reproducible. Without
-# this, untracked files created by a previous run make new-file patches fail
-# with "already exists".
 if [[ -n "$(git status --porcelain)" ]]; then
 	echo "resetting dirty tree $TREE" >&2
 	git reset -q --hard
 	git clean -qfd
 fi
-git checkout -q . || { echo "cannot clean $TREE" >&2; exit 2; }
+git checkout -q --detach "$REF" || { echo "cannot check out $REF in $TREE" >&2; exit 2; }
+git reset -q --hard "$REF"
+git clean -qfd
+
+# ORDER overrides the lexicographic glob; numeric filenames alone are not a
+# valid application order for this port.
+if [[ -f "$PATCHES/ORDER" ]]; then
+	PLIST=()
+	while IFS= read -r line; do
+		[[ -z "$line" || "$line" == \#* ]] && continue
+		PLIST+=("$PATCHES/$line")
+	done <"$PATCHES/ORDER"
+else
+	PLIST=("$PATCHES"/*.patch)
+fi
 
 printf 'patch,status,detail\n' >"$OUT"
 ok=0
 bad=0
-for p in "$PATCHES"/*.patch; do
+for p in "${PLIST[@]}"; do
 	n="$(basename "$p")"
 	if git apply --check "$p" >"$ERR" 2>&1; then
 		if git apply "$p" 2>"$ERR"; then
@@ -62,7 +86,8 @@ for p in "$PATCHES"/*.patch; do
 	fi
 done
 
-# Leave the tree clean for the next run.
-git checkout -q . || true
+# Leave the tree clean for the next run; the EXIT trap restores the branch.
+git reset -q --hard "$REF" || true
+git clean -qfd || true
 
 printf 'applied=%d failed=%d report=%s\n' "$ok" "$bad" "$OUT"

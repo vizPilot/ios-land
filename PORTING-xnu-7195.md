@@ -39,8 +39,20 @@ solo si pasa `git apply --check` (para que un fallo no arrastre al siguiente):
 Desglose por prefijo de parche: `santoni` 100, `sweet` 75, `topaz` 58,
 `ugg` 7, `new` 2, `non` 1.
 
-El informe completo está en `xnu-7195/rebase-report.csv` y se regenera con
+El informe completo de la serie heredada está en
+`xnu-7195/rebase-report-inherited.csv` y se regenera con
 `tools/rebase-check-7195.sh`.
+
+### 2.1 Serie forward-portada (estado actual)
+
+El set propio vive en `xnu-7195/patches/` y se aplica en el orden de
+`xnu-7195/patches/ORDER` (no numérico). Ahora mismo son **34 parches**:
+la Fase 1 portada + la semilla que ya aplicaba. Resultado medido:
+**34/34 aplican en secuencia** sobre `xnu-7195.141.2`.
+
+Eso significa que el árbol de parches es coherente y reproducible, **no** que
+compile ni arranque: eso requiere macOS + Xcode 16 y hardware. Los detalles de
+cada adaptación están en `xnu-7195/patches/README.md`.
 
 ### Por qué 219 fallan, y por qué no son 219 reescrituras
 
@@ -65,14 +77,14 @@ El informe completo está en `xnu-7195/rebase-report.csv` y se regenera con
 | Parche | Causa real | Acción |
 |---|---|---|
 | `0002` clang UIO_STACKBUF | En 7195 `decmpfs.c` usa `char uio_buf[]`; el `uio_stackbuf_t` sobre-alineado apareció después | **Descartable** para 7195 |
-| `0003` framebuffer serial | Contexto de `pexpert/arm/pe_serial.c` cambió | Portar hunk |
-| `0004` machine config | `makedefs/MakeInc.def:29` distinto | Portar anclaje |
+| `0003` framebuffer serial | Contexto de `pexpert/arm/pe_serial.c` cambió | **Portado** (ABI de `pe_serial_functions` de 7195) |
+| `0004` machine config | `makedefs/MakeInc.def:29` distinto | **Portado** (`SWEET`, arch-string) |
 | `0005` non-pac build | `osfmk/arm/pmap/pmap.h` no existe con esa ruta en 7195 | Reubicar |
 | `0008` lib gaps / KPC | `osfmk/arm/pmap/pmap.c` cambió | Portar |
-| `0009` drop Apple exports | `config/Private.arm64.exports:75` | Portar lista |
-| `0010`-`0012` early fb / pmap | `osfmk/arm/arm_init.c`, `osfmk/arm64/arm_vm_init.c` | Portar |
+| `0009` drop Apple exports | `config/Private.arm64.exports:75` | **Portado** (solo símbolos presentes) |
+| `0010`-`0012` early fb / pmap | `osfmk/arm/arm_init.c`, `osfmk/arm64/arm_vm_init.c` | **Portado** (marcadores y `XNU_MONITOR`) |
 | `0013`-`0014` RNG/PRNG | `osfmk/vm/vm_kern.c`, `osfmk/prng/entropy.c` | Evaluar: 7195 puede ya no necesitarlo |
-| `0017` GICv2 rtclock | `pexpert/arm/pe_fiq.c:3` | Portar |
+| `0017` GICv2 rtclock | `pexpert/arm/pe_fiq.c:3` | **Portado** (depende de `0085`) |
 
 La lista de los 24 que **ya aplican** está en `xnu-7195/patches/README.md`.
 
@@ -83,7 +95,8 @@ parches "new-clang" (`0001`, `0002`) existen solo por el toolchain de 8796 y
 pueden desaparecer en 7195. No portar a ciegas.
 
 **Fase 1 — boot y consola** (desbloquea ver algo): `0003`, `0004`, `0009`,
-`0010`, `0011`, `0012`, `0016`, `0017`, `0018`.
+`0010`, `0011`, `0012`, `0016`, `0017`, `0018`. **Estado: portados y en
+`xnu-7195/patches/` (34/34 aplican).** Falta compilarlos en macOS y probarlos.
 
 **Fase 2 — memoria/VM/pmap**: `0005`, `0006`, `0008`, y lo que quede de
 `0010`-`0012`. Es la parte más sensible: 7195 y 8796 reorganizaron `pmap`.
@@ -152,10 +165,19 @@ Guía de dumps: `tools/land-dump.md`.
 ./xnu-7195/fetch-tree.sh            # deja ./xnu-7195-src
 
 # 2) medir la serie heredada contra 7195
-tools/rebase-check-7195.sh          # -> xnu-7195/rebase-report.csv
+PATCHDIR=$PWD/xnu/patches tools/rebase-check-7195.sh \
+    xnu-7195-src xnu-7195/rebase-report-inherited.csv
 
-# 3) cuando empieces a portar, mide tu set
+# 3) mide el set forward-portado (usa ORDER, no orden numérico)
 PATCHDIR=$PWD/xnu-7195/patches tools/rebase-check-7195.sh
+#    resultado esperado: applied=34 failed=0
+```
+
+El verificador hace `checkout --detach` del tag `xnu-7195.141.2` y restaura la
+rama al terminar, así que no mueve tu trabajo. Si el árbol está en otra ruta:
+
+```bash
+XNU7195=/ruta/al/xnu-7195 PATCHDIR=$PWD/xnu-7195/patches tools/rebase-check-7195.sh
 ```
 
 ## 8. Estado
@@ -165,7 +187,8 @@ PATCHDIR=$PWD/xnu-7195/patches tools/rebase-check-7195.sh
 - [x] Medición real de los 243 parches (24 OK / 219 conflicto).
 - [x] Clasificación core vs adds-files y lista de 104 archivos faltantes.
 - [x] Guía de dumps de `land`.
-- [ ] Fase 1 (boot/consola) forward-portada y compilada.
+- [x] Fase 1 (boot/consola) forward-portada a `xnu-7195/patches/` (34/34 aplican).
+- [ ] Fase 1 compilada en macOS + Xcode 16.
 - [ ] Fases 2-5.
 - [ ] Drivers de `land` (panel, touch, PMIC, eMMC).
 - [ ] Rootfs iOS 14 + ADT `iPhone9,1`.

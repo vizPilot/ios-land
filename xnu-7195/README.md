@@ -5,10 +5,12 @@ Esta carpeta es para el kernel **iOS 14** (`xnu-7195.141.2`). El kernel 8796
 
 - `fetch-tree.sh` — clona `apple-oss-distributions/xnu` en el tag
   `xnu-7195.141.2`. El árbol **no se versiona**.
-- `patches/` — parches **ya forward-portados** a 7195. Arranca vacío; ver
-  `patches/README.md`.
-- `rebase-report.csv` — informe de portabilidad generado por
+- `patches/` — parches **ya forward-portados** a 7195 (34; orden en
+  `patches/ORDER`, no numérico). Ver `patches/README.md`.
+- `rebase-report.csv` — informe del set forward-portado (34/34), generado por
   `../tools/rebase-check-7195.sh`.
+- `rebase-report-inherited.csv` — informe de los 243 parches heredados
+  (24 OK / 219 conflicto).
 
 ## Flujo
 

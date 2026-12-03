@@ -1,0 +1,37 @@
+# Application order for the xnu-7195 forward-port.
+# Numeric order is NOT valid: the SANTONI target (0085) must precede 0094/0095
+# and 0017, and 0085 itself needs 0004. 0010-0012 must stay in that order.
+0001-new-clang-drop-removed-auto-var-init-flag.patch
+0004-sweet-machine-config.patch
+0006-sweet-master-config-open-source-asm-pmap.patch
+0007-sweet-stub-apple-internal-headers.patch
+0085-santoni-board-target.patch
+0094-santoni-cortex-a53-codegen.patch
+0095-santoni-disable-pan.patch
+0017-santoni-gicv2-rtclock.patch
+0003-sweet-framebuffer-serial-console.patch
+0009-sweet-drop-apple-soc-only-exports.patch
+0010-sweet-early-framebuffer-debug.patch
+0011-sweet-physmap-alignment-padding.patch
+0012-sweet-keep-debug-console-after-ttbr0.patch
+0016-sweet-device-tree-platform-expert.patch
+0018-sweet-boot-cpu-driver.patch
+0019-sweet-builtin-pthread.patch
+0020-sweet-portable-aes-cbc.patch
+0023-sweet-builtin-sha256-for-libkern.patch
+0024-sweet-mockfs-virtual-ramdisk-io.patch
+0027-sweet-bearssl-md5.patch
+0028-sweet-ufs-root-device.patch
+0030-sweet-ufs-writes.patch
+0034-sweet-ufs-dma-above-4g.patch
+0039-sweet-coredump-default-off.patch
+0042-sweet-short-exec-log.patch
+0048-sweet-devnull-tee.patch
+0052-sweet-hfs-rename-swap.patch
+0070-sweet-pid-hibernate.patch
+0101-topaz-real-dcache-flush.patch
+0171-santoni-coherent-wfi.patch
+0210-santoni-gpu-mockfs-lp64-registration.patch
+0216-santoni-gpu-user-fault-observation.patch
+0217-santoni-gpu-user-fault-osfmk-declarations.patch
+0218-santoni-gpu-user-fault-code-boundary.patch
