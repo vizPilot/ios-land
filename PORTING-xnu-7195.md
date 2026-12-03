@@ -1,0 +1,172 @@
+# Rebase a `xnu-7195` (iOS 14) — estado real
+
+Este documento describe el trabajo de bajar la cadena de parches de
+`ios-santoni` (que apunta a **`xnu-8796`**, generación iOS 16.6/16.7) a la
+generación **iOS 14**, cuyo kernel es **`xnu-7195.141.2`** (iOS 14.8 / 14.8.1).
+
+> Resumen honesto: el rebase **está iniciado y medido**, no terminado. Bajar
+> 243 parches de una generación de XNU a otra es trabajo de semanas/meses, y el
+> resultado **no se puede probar en este entorno Linux** (XNU se compila con
+> macOS + Xcode 16, ver `xnu/README.md`). Además, la parte de Apple (userland
+> iOS 14 del iPhone 7) no se puede descargar ni empaquetar desde aquí.
+
+---
+
+## 1. Base congelada
+
+- Base heredada: `ios-santoni` @ `3e15955` (rama `santoni`), traída como remoto
+  `santoni` y rama `port/xnu-7195`.
+- Destino del kernel: `apple-oss-distributions/xnu` @ tag `xnu-7195.141.2`.
+- El árbol del kernel **no se versiona** aquí (86 MiB + su propio historial).
+  Se baja con `xnu-7195/fetch-tree.sh` y se pasa la ruta al verificador.
+
+## 2. Medición real (no estimación)
+
+Ejecutando los 243 parches en orden contra `xnu-7195.141.2`, aplicando cada uno
+solo si pasa `git apply --check` (para que un fallo no arrastre al siguiente):
+
+| Métrica | Valor |
+|---|---|
+| Parches totales | **243** |
+| Aplican en secuencia sobre 7195 | **24** |
+| Fallan (conflicto/contexto) | **219** |
+| Parches que tocan archivos existentes ("core") | **67** |
+| Parches que crean archivos nuevos ("adds-files") | **176** |
+| Archivos destino distintos | **202** |
+| Archivos destino que **no existen** en 7195 | **104** |
+| Archivos específicos de `santoni/ugg/sweet` | **72** |
+
+Desglose por prefijo de parche: `santoni` 100, `sweet` 75, `topaz` 58,
+`ugg` 7, `new` 2, `non` 1.
+
+El informe completo está en `xnu-7195/rebase-report.csv` y se regenera con
+`tools/rebase-check-7195.sh`.
+
+### Por qué 219 fallan, y por qué no son 219 reescrituras
+
+1. **Cascada de archivos nuevos.** 104 archivos destino los *crea* la propia
+   serie (`bsd/dev/santoni_gpu_*.c`, `iokit/Kernel/arm/SantoniGraphics.cpp`,
+   `bsd/dev/sweet_ufs.c`, `bsd/sweet_hfs/*`, ...). Si el parche que los crea
+   falla, todos los posteriores que los editan también fallan. No son 104
+   problemas independientes: son unos pocos "anclajes".
+2. **Anclajes compartidos.** Casi todos los parches que añaden drivers tocan
+   además un puñado de archivos de configuración cuya línea cambió entre
+   generaciones:
+   `bsd/conf/files`, `osfmk/conf/files`, `iokit/conf/files.arm64`,
+   `libkern/conf/files`, `config/MASTER.arm64.sweet`, `makedefs/MakeInc.def`,
+   `config/Private.arm64.exports`. Arreglar el anclaje desbloquea el parche
+   entero (incluido su archivo nuevo, que suele aplicar tal cual).
+3. **Drift real de código core.** De los 67 parches "core", 24 ya aplican y 43
+   necesitan portado manual del contexto (funciones que cambiaron de firma,
+   código movido de archivo, etc.). Este es el trabajo de verdad.
+
+## 3. Frente de conflicto (primeros fallos, en orden)
+
+| Parche | Causa real | Acción |
+|---|---|---|
+| `0002` clang UIO_STACKBUF | En 7195 `decmpfs.c` usa `char uio_buf[]`; el `uio_stackbuf_t` sobre-alineado apareció después | **Descartable** para 7195 |
+| `0003` framebuffer serial | Contexto de `pexpert/arm/pe_serial.c` cambió | Portar hunk |
+| `0004` machine config | `makedefs/MakeInc.def:29` distinto | Portar anclaje |
+| `0005` non-pac build | `osfmk/arm/pmap/pmap.h` no existe con esa ruta en 7195 | Reubicar |
+| `0008` lib gaps / KPC | `osfmk/arm/pmap/pmap.c` cambió | Portar |
+| `0009` drop Apple exports | `config/Private.arm64.exports:75` | Portar lista |
+| `0010`-`0012` early fb / pmap | `osfmk/arm/arm_init.c`, `osfmk/arm64/arm_vm_init.c` | Portar |
+| `0013`-`0014` RNG/PRNG | `osfmk/vm/vm_kern.c`, `osfmk/prng/entropy.c` | Evaluar: 7195 puede ya no necesitarlo |
+| `0017` GICv2 rtclock | `pexpert/arm/pe_fiq.c:3` | Portar |
+
+La lista de los 24 que **ya aplican** está en `xnu-7195/patches/README.md`.
+
+## 4. Orden de portado recomendado
+
+**Fase 0 — toolchain.** Confirmar con qué clang/Xcode se compilará. Varios
+parches "new-clang" (`0001`, `0002`) existen solo por el toolchain de 8796 y
+pueden desaparecer en 7195. No portar a ciegas.
+
+**Fase 1 — boot y consola** (desbloquea ver algo): `0003`, `0004`, `0009`,
+`0010`, `0011`, `0012`, `0016`, `0017`, `0018`.
+
+**Fase 2 — memoria/VM/pmap**: `0005`, `0006`, `0008`, y lo que quede de
+`0010`-`0012`. Es la parte más sensible: 7195 y 8796 reorganizaron `pmap`.
+
+**Fase 3 — cripto y libkern**: `0013`, `0014`, `0020`, `0023`, `0027`, `0032`,
+`0033`. Evaluar cuáles ya cubre 7195 (BearSSL/AES/SHA son candidatos a
+descartar si el build de 7195 ya los trae).
+
+**Fase 4 — sistema de archivos**: `0021`, `0022`, `0024`, `0026`, `0028`,
+`0029`, `0030`, `0031`, `0034`, `0037`, `0052`. Aquí entra `mockfs`, `bindfs`,
+`hfs`, `ufs/sdhci`.
+
+**Fase 5 — AMFI/keystore**: `0025`, `0035`, `0036`, `0038`. Ojo: esto es lo que
+hace que el kernel acepte binarios sin firma de Apple. Es funcional para tu
+equipo, pero es la parte con más riesgo legal (ver §6).
+
+**Fase 6 — drivers nuevos** (`adds-files`): re-añadir el archivo y arreglar su
+anclaje. Empieza por los que no dependen de GPU: `sweet_ufs`, `santoni_sdhci`,
+touch, USB, WCNSS. La GPU (`santoni_gpu_*`, `SantoniGraphics.cpp`) es el bloque
+más grande y el menos probado incluso en santoni.
+
+**Fase 7 — GPU/UI**: solo después de que arranque consola y rootfs. En santoni
+sigue sin prueba de shaders en hardware; no es el lugar para empezar.
+
+## 5. `land` (Redmi 3S) frente a `santoni` (Redmi 4X)
+
+`land` es **MSM8937 + Adreno 505**, prácticamente el mismo silicio que la base
+ya trata como `MSM8937/8940`. Comparten panel **720×1280**. Lo que cambia:
+
+- **Almacenamiento**: usa la ruta **eMMC/SDHCI**, no UFS. El parche `0236`
+  (`emmc-50mhz-hs`) y `bsd/dev/santoni_sdhci.c` son la vía; los de UFS
+  (`0028`,`0030`,`0034`) hay que condicionarlos a `land`.
+- **Panel**: misma resolución, distinta secuencia de init/timing → nuevo nodo
+  en `mkadt.py` y driver de panel.
+- **Touch**: `santoni` usa Goodix GT9xx (`0231`); `land` monta otro controlador
+  según lote (FocalTech/Synaptics). Hay que dumpear el real.
+- **PMIC/reguladores y watchdog**: direcciones y modelo a confirmar con el FDT
+  real de `land`.
+- **RAM**: el modelo de 16 GB suele ser 2 GB de RAM → ajustar `MEM_SIZE` y el
+  presupuesto de 4 núcleos de `mkadt.py`.
+- **Identidad Apple**: el userland de iPhone 7 es `iPhone9,1` (D10AP), no
+  `iPhone10,3` (D22AP). El ADT y `MobileGestalt` deben falsear `iPhone9,1`.
+
+Guía de dumps: `tools/land-dump.md`.
+
+## 6. Bloqueos duros (no son de esfuerzo)
+
+1. **Binarios de Apple.** El userland, el `DeviceTree` del iPhone 7 y los
+   firmwares no están en el repo. No los puedo descargar, extraer ni
+   redistribuir. Los aportas tú desde un dispositivo que poseas.
+2. **Licencia.** Ejecutar iOS en hardware no-Apple va contra la licencia de
+   Apple, y el bypass de firma/AMFI puede caer en anti-elusión (DMCA §1201 en
+   EE. UU.). Decisión tuya; yo solo trabajo la parte open source (XNU + shim +
+   tools) y no te consigo binarios de Apple.
+3. **Emparejamiento kernel/userland.** El userland de iOS 14.8 espera
+   `xnu-7195.141.2`. Si mezclas userland iOS 14 con el kernel 8796, dyld/shared
+   cache/ABI se rompen. Por eso el rebase es obligatorio, no opcional.
+4. **16 GB.** El rootfs HFS+ va **sin comprimir** dentro de `userdata`
+   (`mkiosroot.sh`). En un equipo de 16 GB no cabe un rootfs de iOS 16; uno de
+   iOS 14 es más chico y ayuda, pero hay que medir y probablemente recortar.
+
+## 7. Reproducir la medición
+
+```bash
+# 1) traer el árbol de kernel (una vez)
+./xnu-7195/fetch-tree.sh            # deja ./xnu-7195-src
+
+# 2) medir la serie heredada contra 7195
+tools/rebase-check-7195.sh          # -> xnu-7195/rebase-report.csv
+
+# 3) cuando empieces a portar, mide tu set
+PATCHDIR=$PWD/xnu-7195/patches tools/rebase-check-7195.sh
+```
+
+## 8. Estado
+
+- [x] Base `santoni` congelada y en rama propia (`port/xnu-7195`).
+- [x] Árbol `xnu-7195.141.2` identificado y descargable por script.
+- [x] Medición real de los 243 parches (24 OK / 219 conflicto).
+- [x] Clasificación core vs adds-files y lista de 104 archivos faltantes.
+- [x] Guía de dumps de `land`.
+- [ ] Fase 1 (boot/consola) forward-portada y compilada.
+- [ ] Fases 2-5.
+- [ ] Drivers de `land` (panel, touch, PMIC, eMMC).
+- [ ] Rootfs iOS 14 + ADT `iPhone9,1`.
+- [ ] Prueba en hardware.

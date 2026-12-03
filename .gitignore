@@ -1,0 +1,30 @@
+# device dumps: persist/modemst/fsg hold IMEI + calibration; live DT holds the serial
+backup/
+dtb/
+recovery/
+resources/
+.planning/
+# third-party/Apple sources fetched for reading
+research/
+kernel.*
+shim/out/
+xnu/out/
+xnu/out-*/
+out/
+kdk-libs/
+__pycache__/
+*.log
+*.zip
+--dump
+video_frames/
+video_frames_2/
+
+# Local working notes and scratch assets
+scratch/
+/NOTES.md
+/HANDOFF.md
+/OVERNIGHT_REPORT.md
+/.continue-here.md
+/.gemini/
+
+*session*.md

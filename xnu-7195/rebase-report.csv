@@ -1,0 +1,244 @@
+patch,status,detail
+0001-new-clang-drop-removed-auto-var-init-flag.patch,OK,
+0002-new-clang-backport-UIO_STACKBUF.patch,CONFLICT,error: el parche falló: bsd/kern/decmpfs.c:515
+0003-sweet-framebuffer-serial-console.patch,CONFLICT,error: el parche falló: pexpert/arm/pe_serial.c:697
+0004-sweet-machine-config.patch,CONFLICT,error: el parche falló: makedefs/MakeInc.def:29
+0005-non-pac-build-fixes.patch,CONFLICT,error: osfmk/arm/pmap/pmap.h: No existe el fichero o el directorio
+0006-sweet-master-config-open-source-asm-pmap.patch,OK,
+0007-sweet-stub-apple-internal-headers.patch,OK,
+0008-sweet-fill-closed-lib-gaps-kpc-stub.patch,CONFLICT,error: osfmk/arm/pmap/pmap.c: No existe el fichero o el directorio
+0009-sweet-drop-apple-soc-only-exports.patch,CONFLICT,error: el parche falló: config/Private.arm64.exports:75
+0010-sweet-early-framebuffer-debug.patch,CONFLICT,error: el parche falló: osfmk/arm/arm_init.c:56
+0011-sweet-physmap-alignment-padding.patch,CONFLICT,error: el parche falló: osfmk/arm64/arm_vm_init.c:1884
+0012-sweet-keep-debug-console-after-ttbr0.patch,CONFLICT,error: el parche falló: osfmk/arm64/arm_vm_init.c:1825
+0013-sweet-kmem-rng-without-corecrypto.patch,CONFLICT,error: el parche falló: osfmk/vm/vm_kern.c:2439
+0014-sweet-kernel-hmac-prng.patch,CONFLICT,error: el parche falló: osfmk/prng/entropy.c:93
+0015-sweet-unavailable-trust-cache-runtime.patch,CONFLICT,error: bsd/kern/kern_trustcache.c: No existe el fichero o el directorio
+0016-sweet-device-tree-platform-expert.patch,OK,
+0017-santoni-gicv2-rtclock.patch,CONFLICT,error: el parche falló: pexpert/arm/pe_fiq.c:3
+0018-sweet-boot-cpu-driver.patch,OK,
+0019-sweet-builtin-pthread.patch,OK,
+0020-sweet-portable-aes-cbc.patch,OK,
+0021-sweet-mockfs-ramdisk-root.patch,CONFLICT,error: el parche falló: bsd/miscfs/mockfs/mockfs_fsnode.c:85
+0022-sweet-ramdisk-root-without-iomedia.patch,CONFLICT,error: el parche falló: iokit/Kernel/IOService.cpp:5126
+0023-sweet-builtin-sha256-for-libkern.patch,OK,
+0024-sweet-mockfs-virtual-ramdisk-io.patch,OK,
+0025-sweet-builtin-amfi-no-entitlements.patch,CONFLICT,error: el parche falló: bsd/conf/files:381
+0026-sweet-builtin-hfs.patch,CONFLICT,error: el parche falló: config/MASTER.arm64.sweet:31
+0027-sweet-bearssl-md5.patch,OK,
+0028-sweet-ufs-root-device.patch,OK,
+0029-sweet-unsealed-root-volume.patch,CONFLICT,error: el parche falló: bsd/kern/bsd_init.c:927
+0030-sweet-ufs-writes.patch,OK,
+0031-sweet-read-write-root.patch,CONFLICT,error: bsd/sweet_hfs/core/hfs_vfsutils.c: No existe el fichero o el directorio
+0032-sweet-bearssl-sha1.patch,CONFLICT,error: el parche falló: libkern/crypto/corecrypto_sha1.c:69
+0033-sweet-bearssl-sha384-sha512.patch,CONFLICT,error: el parche falló: libkern/conf/files:109
+0034-sweet-ufs-dma-above-4g.patch,OK,
+0035-sweet-amfi-entitlements-platform-binaries.patch,CONFLICT,error: el parche falló: bsd/kern/bsd_init.c:691
+0036-sweet-amfi-cs-signed.patch,CONFLICT,error: bsd/kern/sweet_amfi.c: No existe el fichero o el directorio
+0037-sweet-config-bindfs.patch,CONFLICT,error: el parche falló: config/MASTER.arm64.sweet:31
+0038-sweet-applekeystore.patch,CONFLICT,error: el parche falló: iokit/conf/files.arm64:11
+0039-sweet-coredump-default-off.patch,OK,
+0040-sweet-iowatchdog.patch,CONFLICT,error: el parche falló: iokit/conf/files.arm64:12
+0041-sweet-hfs-link-notes.patch,CONFLICT,error: bsd/sweet_hfs/core/hfs_catalog.c: No existe el fichero o el directorio
+0042-sweet-short-exec-log.patch,OK,
+0043-sweet-console-crash-log.patch,CONFLICT,error: el parche falló: bsd/kern/kern_exit.c:1884
+0044-sweet-crash-log-reason.patch,CONFLICT,error: el parche falló: bsd/kern/kern_exit.c:1889
+0045-sweet-iowatchdog-pmu-primary.patch,CONFLICT,error: iokit/Kernel/arm/SweetWatchdog.cpp: No existe el fichero o el directorio
+0046-sweet-iosurface-iomfb.patch,CONFLICT,error: el parche falló: iokit/conf/files.arm64:13
+0047-sweet-persistent-console-log.patch,CONFLICT,error: el parche falló: osfmk/console/serial_console.c:266
+0048-sweet-devnull-tee.patch,OK,
+0049-sweet-iokit-trace.patch,CONFLICT,error: el parche falló: iokit/Kernel/IOUserClient.cpp:2599
+0050-sweet-sandbox-policy.patch,CONFLICT,error: bsd/kern/sweet_amfi.c: No existe el fichero o el directorio
+0051-sweet-crash-heap-strings.patch,CONFLICT,error: el parche falló: osfmk/kern/exception.c:833
+0052-sweet-hfs-rename-swap.patch,OK,
+0053-sweet-crash-scan-springboard.patch,CONFLICT,error: el parche falló: osfmk/kern/exception.c:873
+0054-sweet-process-sampler.patch,CONFLICT,error: el parche falló: bsd/dev/sweet_ufs.c:46
+0055-sweet-aks-ext-state-sampler-depth.patch,CONFLICT,error: iokit/Kernel/arm/SweetKeyStore.cpp: No existe el fichero o el directorio
+0056-sweet-fb-throttled-present.patch,CONFLICT,error: iokit/Kernel/arm/SweetFramebuffer.cpp: No existe el fichero o el directorio
+0057-sweet-no-ext-resolver.patch,CONFLICT,error: el parche falló: config/MASTER.arm64.sweet:31
+0058-sweet-hid-event-services.patch,CONFLICT,error: el parche falló: iokit/conf/files.arm64:15
+0059-sweet-iphone-identity.patch,CONFLICT,error: el parche falló: iokit/Kernel/arm/SweetPlatformExpert.cpp:76
+0060-sweet-keys-touch-drivers.patch,CONFLICT,error: el parche falló: bsd/conf/files:106
+0061-sweet-iphone-x-display-size.patch,CONFLICT,error: iokit/Kernel/arm/SweetFramebuffer.cpp: No existe el fichero o el directorio
+0062-sweet-touch-power-battery.patch,CONFLICT,error: el parche falló: bsd/conf/files:108
+0063-sweet-goodix-geni-packing.patch,CONFLICT,error: bsd/dev/sweet_touch.c: No existe el fichero o el directorio
+0064-sweet-priv-work-interval.patch,CONFLICT,error: bsd/kern/sweet_amfi.c: No existe el fichero o el directorio
+0065-sweet-smp-psci.patch,CONFLICT,error: el parche falló: osfmk/arm64/machine_routines.c:954
+0066-sweet-crash-fault-region.patch,CONFLICT,error: el parche falló: osfmk/kern/exception.c:873
+0067-sweet-console-mute.patch,CONFLICT,error: el parche falló: osfmk/console/serial_console.c:268
+0068-sweet-surface-lookup-cached.patch,CONFLICT,error: iokit/Kernel/arm/SweetSurface.cpp: No existe el fichero o el directorio
+0069-sweet-ufs-faster.patch,CONFLICT,error: el parche falló: bsd/dev/sweet_ufs.c:42
+0070-sweet-pid-hibernate.patch,OK,
+0071-sweet-touch-edge.patch,CONFLICT,error: iokit/Kernel/arm/hid/SweetHID.cpp: No existe el fichero o el directorio
+0072-sweet-usb-probe.patch,CONFLICT,error: el parche falló: bsd/conf/files:110
+0073-sweet-usb-device-ep0.patch,CONFLICT,error: bsd/dev/sweet_usb.c: No existe el fichero o el directorio
+0074-sweet-usb-vbus-override.patch,CONFLICT,error: bsd/dev/sweet_usb.c: No existe el fichero o el directorio
+0075-sweet-usb-ecm.patch,CONFLICT,error: bsd/dev/sweet_usb.c: No existe el fichero o el directorio
+0076-sweet-usb-rx-mbuf.patch,CONFLICT,error: bsd/dev/sweet_usb.c: No existe el fichero o el directorio
+0077-sweet-usb-live-log.patch,CONFLICT,error: el parche falló: bsd/dev/sweet_ufs.c:700
+0078-sweet-smp-8-cores.patch,CONFLICT,error: pexpert/pexpert/arm64/SWEET.h: No existe el fichero o el directorio
+0079-sweet-display-power.patch,CONFLICT,error: iokit/Kernel/arm/SweetFramebuffer.cpp: No existe el fichero o el directorio
+0080-topaz-cpu-topology-skip-sweet-hw.patch,CONFLICT,error: el parche falló: bsd/dev/sweet_ufs.c:656
+0081-topaz-armv8.0-no-lse-no-pan.patch,CONFLICT,error: el parche falló: makedefs/MakeInc.def:61
+0082-santoni-4k-entry.patch,CONFLICT,error: el parche falló: osfmk/arm64/start.s:513
+0082-topaz-boot-on-gold-cpu.patch,CONFLICT,error: el parche falló: iokit/Kernel/arm/SweetCPU.cpp:20
+0083-topaz-touch-ft5452.patch,CONFLICT,error: bsd/dev/sweet_touch.c: No existe el fichero o el directorio
+0084-santoni-4k-user-va.patch,CONFLICT,error: el parche falló: osfmk/mach/arm/vm_param.h:133
+0084-topaz-touch-diag-panic.patch,CONFLICT,error: bsd/dev/sweet_touch.c: No existe el fichero o el directorio
+0085-santoni-board-target.patch,CONFLICT,error: el parche falló: pexpert/pexpert/arm64/board_config.h:97
+0085-topaz-fb-stayon.patch,CONFLICT,error: iokit/Kernel/arm/SweetFramebuffer.cpp: No existe el fichero o el directorio
+0086-topaz-touch-ft-parser-stats.patch,CONFLICT,error: bsd/dev/sweet_touch.c: No existe el fichero o el directorio
+0087-topaz-touch-rcg-fix-keys.patch,CONFLICT,error: bsd/dev/sweet_keys.c: No existe el fichero o el directorio
+0088-topaz-gpt-watchdog.patch,CONFLICT,error: el parche falló: bsd/dev/sweet_ufs.c:656
+0089-topaz-touch-ft-diag.patch,CONFLICT,error: bsd/dev/sweet_touch.c: No existe el fichero o el directorio
+0090-topaz-touch-ff-frame-release.patch,CONFLICT,error: bsd/dev/sweet_touch.c: No existe el fichero o el directorio
+0091-topaz-battery-gauge-charger.patch,CONFLICT,error: el parche falló: bsd/conf/files:108
+0092-topaz-direct-mdp-scanout.patch,CONFLICT,error: iokit/Kernel/arm/SweetFramebuffer.cpp: No existe el fichero o el directorio
+0093-santoni-39bit-kernel-va.patch,CONFLICT,error: el parche falló: makedefs/MakeInc.def:338
+0093-topaz-scanout-contiguous-ram.patch,CONFLICT,error: iokit/Kernel/arm/SweetSurface.cpp: No existe el fichero o el directorio
+0094-santoni-cortex-a53-codegen.patch,CONFLICT,error: el parche falló: makedefs/MakeInc.def:64
+0094-topaz-cpufreq-max.patch,CONFLICT,error: el parche falló: bsd/conf/files:109
+0095-santoni-disable-pan.patch,CONFLICT,error: pexpert/pexpert/arm64/SANTONI.h: No existe el fichero o el directorio
+0095-topaz-wcomb-console-fb.patch,CONFLICT,error: el parche falló: osfmk/console/video_console.c:2864
+0096-topaz-smooth-fade.patch,CONFLICT,error: iokit/Kernel/arm/SweetFramebuffer.cpp: No existe el fichero o el directorio
+0097-santoni-zone-va-size.patch,CONFLICT,error: el parche falló: osfmk/kern/zalloc.c:160
+0097-topaz-unified-console-scanout.patch,CONFLICT,error: iokit/Kernel/arm/SweetFramebuffer.cpp: No existe el fichero o el directorio
+0098-santoni-early-console.patch,CONFLICT,error: osfmk/arm64/sweet_early.c: No existe el fichero o el directorio
+0098-topaz-intf1-refresh-diag.patch,CONFLICT,error: iokit/Kernel/arm/SweetFramebuffer.cpp: No existe el fichero o el directorio
+0099-topaz-surface-inuse-console-batch.patch,CONFLICT,error: iokit/Kernel/arm/SweetFramebuffer.cpp: No existe el fichero o el directorio
+0100-topaz-double-buffer-kernel-frames.patch,CONFLICT,error: iokit/Kernel/arm/SweetFramebuffer.cpp: No existe el fichero o el directorio
+0101-topaz-real-dcache-flush.patch,OK,
+0102-topaz-copy-and-flip.patch,CONFLICT,error: iokit/Kernel/arm/SweetFramebuffer.cpp: No existe el fichero o el directorio
+0103-topaz-copy-path-back-buffer.patch,CONFLICT,error: iokit/Kernel/arm/SweetFramebuffer.cpp: No existe el fichero o el directorio
+0104-topaz-dsi-brightness.patch,CONFLICT,error: iokit/Kernel/arm/SweetFramebuffer.cpp: No existe el fichero o el directorio
+0105-topaz-applearmbacklight.patch,CONFLICT,error: iokit/Kernel/arm/SweetFramebuffer.cpp: No existe el fichero o el directorio
+0106-topaz-dcs-display-onoff.patch,CONFLICT,error: iokit/Kernel/arm/SweetFramebuffer.cpp: No existe el fichero o el directorio
+0107-topaz-local-dcache-clean.patch,CONFLICT,error: iokit/Kernel/arm/SweetFramebuffer.cpp: No existe el fichero o el directorio
+0110-topaz-backlight-optin.patch,CONFLICT,error: iokit/Kernel/arm/SweetFramebuffer.cpp: No existe el fichero o el directorio
+0111-topaz-real-dcache-ops.patch,CONFLICT,error: el parche falló: osfmk/arm/caches.c:549
+0112-topaz-console-log-filter.patch,CONFLICT,error: el parche falló: osfmk/console/serial_console.c:43
+0113-topaz-modem-pas-boot.patch,CONFLICT,error: iokit/Kernel/arm/SweetFramebuffer.cpp: No existe el fichero o el directorio
+0114-topaz-iphonex-canvas-aligned.patch,CONFLICT,error: iokit/Kernel/arm/SweetFramebuffer.cpp: No existe el fichero o el directorio
+0115-topaz-modem-fw-from-modem-a.patch,CONFLICT,error: iokit/Kernel/arm/TopazModem.cpp: No existe el fichero o el directorio
+0116-topaz-modem-pas-supported-info.patch,CONFLICT,error: iokit/Kernel/arm/TopazModem.cpp: No existe el fichero o el directorio
+0117-topaz-modem-split-hash.patch,CONFLICT,error: iokit/Kernel/arm/TopazModem.cpp: No existe el fichero o el directorio
+0118-topaz-modem-glink-qrtr.patch,CONFLICT,error: iokit/Kernel/arm/TopazModem.cpp: No existe el fichero o el directorio
+0119-topaz-modem-early-log.patch,CONFLICT,error: iokit/Kernel/arm/TopazModem.cpp: No existe el fichero o el directorio
+0120-topaz-console-only.patch,CONFLICT,error: iokit/Kernel/arm/SweetFramebuffer.cpp: No existe el fichero o el directorio
+0121-topaz-modem-host-services.patch,CONFLICT,error: iokit/Kernel/arm/TopazModem.cpp: No existe el fichero o el directorio
+0122-topaz-modem-wlfw.patch,CONFLICT,error: iokit/Kernel/arm/TopazModem.cpp: No existe el fichero o el directorio
+0123-topaz-wlan-scan.patch,CONFLICT,error: iokit/Kernel/arm/TopazModem.cpp: No existe el fichero o el directorio
+0124-topaz-wlfw-restart-cap-retry.patch,CONFLICT,error: iokit/Kernel/arm/TopazModem.cpp: No existe el fichero o el directorio
+0125-topaz-wlan-htt.patch,CONFLICT,error: iokit/Kernel/arm/TopazModem.cpp: No existe el fichero o el directorio
+0126-topaz-wlan-api.patch,CONFLICT,error: iokit/Kernel/arm/TopazModem.cpp: No existe el fichero o el directorio
+0127-topaz-sweetbusy.patch,CONFLICT,error: iokit/Kernel/arm/SweetFramebuffer.cpp: No existe el fichero o el directorio
+0128-topaz-iokit-quiesce.patch,CONFLICT,error: el parche falló: iokit/Kernel/IOService.cpp:1200
+0129-topaz-wlan-station.patch,CONFLICT,error: iokit/Kernel/arm/TopazModem.cpp: No existe el fichero o el directorio
+0130-topaz-wlan-join-pmk.patch,CONFLICT,error: iokit/Kernel/arm/TopazModem.cpp: No existe el fichero o el directorio
+0131-topaz-sweetsurface-no-zero-clients.patch,CONFLICT,error: iokit/Kernel/arm/SweetSurface.cpp: No existe el fichero o el directorio
+0132-topaz-sweetsurface-wrap-client.patch,CONFLICT,error: iokit/Kernel/arm/SweetSurface.cpp: No existe el fichero o el directorio
+0133-topaz-sweetsurface-values.patch,CONFLICT,error: iokit/Kernel/arm/SweetSurface.cpp: No existe el fichero o el directorio
+0134-topaz-sweetsurface-client-address.patch,CONFLICT,error: iokit/Kernel/arm/SweetSurface.cpp: No existe el fichero o el directorio
+0135-topaz-sweetsurface-detach-allocsize.patch,CONFLICT,error: iokit/Kernel/arm/SweetSurface.cpp: No existe el fichero o el directorio
+0136-topaz-sweetsurface-detach-views.patch,CONFLICT,error: iokit/Kernel/arm/SweetSurface.cpp: No existe el fichero o el directorio
+0137-topaz-sweetsurface-zombie-state.patch,CONFLICT,error: iokit/Kernel/arm/SweetSurface.cpp: No existe el fichero o el directorio
+0138-topaz-empty-ioacceleratores.patch,CONFLICT,error: iokit/Kernel/arm/SweetFramebuffer.cpp: No existe el fichero o el directorio
+0139-topaz-sweetsurface-publish-client-address.patch,CONFLICT,error: iokit/Kernel/arm/SweetSurface.cpp: No existe el fichero o el directorio
+0140-santoni-kprintf-early-console.patch,CONFLICT,error: el parche falló: osfmk/arm/arm_init.c:542
+0141-santoni-disable-topaz-battery-cpufreq.patch,CONFLICT,error: bsd/dev/sweet_cpufreq.c: No existe el fichero o el directorio
+0142-santoni-sdhci-emmc-driver.patch,CONFLICT,error: el parche falló: bsd/conf/files:108
+0143-santoni-persistent-console-log.patch,CONFLICT,error: bsd/dev/santoni_sdhci.c: No existe el fichero o el directorio
+0144-santoni-4k-unsigned-dyld-cache.patch,CONFLICT,error: el parche falló: bsd/kern/ubc_subr.c:371
+0145-santoni-bindfs.patch,CONFLICT,error: config/MASTER.arm64.santoni: No existe el fichero o el directorio
+0146-santoni-suppress-non-init-panic.patch,CONFLICT,error: el parche falló: bsd/kern/kern_exit.c:1666
+0147-santoni-24bpp-iomfb.patch,CONFLICT,error: iokit/Kernel/arm/SweetSurface.h: No existe el fichero o el directorio
+0148-santoni-smp8.patch,CONFLICT,error: el parche falló: pexpert/pexpert/arm/protos.h:40
+0149-santoni-varfix.patch,CONFLICT,error: el parche falló: bsd/kern/kern_exit.c:1992
+0150-santoni-boot17.patch,CONFLICT,error: bsd/kern/sweet_amfi.c: No existe el fichero o el directorio
+0151-santoni-touch-keys.patch,CONFLICT,error: bsd/dev/santoni_sdhci.c: No existe el fichero o el directorio
+0152-santoni-touch-rpm-rails.patch,CONFLICT,error: bsd/dev/santoni_sdhci.c: No existe el fichero o el directorio
+0153-santoni-touch-diag-retry.patch,CONFLICT,error: bsd/dev/santoni_sdhci.c: No existe el fichero o el directorio
+0154-santoni-rpm-doorbell-bit0.patch,CONFLICT,error: bsd/dev/santoni_sdhci.c: No existe el fichero o el directorio
+0155-santoni-smem-partition-toc.patch,CONFLICT,error: bsd/dev/santoni_sdhci.c: No existe el fichero o el directorio
+0156-santoni-smem-rpm-msgram.patch,CONFLICT,error: bsd/dev/santoni_sdhci.c: No existe el fichero o el directorio
+0157-santoni-smem-legacy-fifo-gic-mask.patch,CONFLICT,error: bsd/dev/santoni_sdhci.c: No existe el fichero o el directorio
+0158-santoni-rpm-fifo-rebase-scan.patch,CONFLICT,error: bsd/dev/santoni_sdhci.c: No existe el fichero o el directorio
+0159-santoni-rpm-glink-fallback.patch,CONFLICT,error: bsd/dev/santoni_sdhci.c: No existe el fichero o el directorio
+0160-santoni-rpm-reply-at-msgram0.patch,CONFLICT,error: bsd/dev/santoni_sdhci.c: No existe el fichero o el directorio
+0161-santoni-rpm-workbuf-long-poll.patch,CONFLICT,error: bsd/dev/santoni_sdhci.c: No existe el fichero o el directorio
+0162-santoni-touch-reset-bit1-ft5435-swipe.patch,CONFLICT,error: bsd/dev/santoni_sdhci.c: No existe el fichero o el directorio
+0163-santoni-touch-l10-spmi-v2-i2c-timing.patch,CONFLICT,error: bsd/dev/santoni_sdhci.c: No existe el fichero o el directorio
+0164-santoni-touch-fixes.patch,CONFLICT,error: bsd/dev/santoni_sdhci.c: No existe el fichero o el directorio
+0165-santoni-physical-touch.patch,CONFLICT,error: bsd/dev/santoni_sdhci.c: No existe el fichero o el directorio
+0166-santoni-volume-buttons.patch,CONFLICT,error: bsd/dev/santoni_sdhci.c: No existe el fichero o el directorio
+0167-santoni-smp-irq.patch,CONFLICT,error: el parche falló: pexpert/arm/pe_fiq.c:210
+0168-santoni-panel-copy.patch,CONFLICT,error: iokit/Kernel/arm/SweetFramebuffer.cpp: No existe el fichero o el directorio
+0169-santoni-hardware-udelay.patch,CONFLICT,error: bsd/dev/santoni_sdhci.c: No existe el fichero o el directorio
+0170-santoni-power-button.patch,CONFLICT,error: bsd/dev/santoni_sdhci.c: No existe el fichero o el directorio
+0171-santoni-coherent-wfi.patch,OK,
+0172-santoni-button-poll-isolation.patch,CONFLICT,error: bsd/dev/santoni_sdhci.c: No existe el fichero o el directorio
+0173-santoni-secondary-entry.patch,CONFLICT,error: el parche falló: osfmk/arm64/start.s:290
+0174-santoni-cache-helper-c-linkage.patch,CONFLICT,error: el parche falló: iokit/Kernel/arm/SweetCPU.cpp:16
+0175-santoni-performance-probe.patch,CONFLICT,error: config/MASTER.arm64.santoni: No existe el fichero o el directorio
+0176-santoni-physical-cpu-clusters.patch,CONFLICT,error: el parche falló: pexpert/pexpert/arm64/board_config.h:113
+0177-santoni-performance-bind-api.patch,CONFLICT,error: el parche falló: iokit/Kernel/arm/SweetCPU.cpp:28
+0178-santoni-startup-publication.patch,CONFLICT,error: el parche falló: osfmk/arm64/cpu.c:931
+0179-santoni-flat-clutch-scheduler.patch,CONFLICT,error: el parche falló: pexpert/pexpert/arm64/board_config.h:113
+0180-santoni-gpu-kernel-proof.patch,CONFLICT,error: el parche falló: bsd/conf/files:111
+0181-santoni-gpu-smmu-fault-encoding.patch,CONFLICT,error: bsd/dev/santoni_gpu_core.c: No existe el fichero o el directorio
+0182-santoni-gpu-xnu-adapter-api.patch,CONFLICT,error: bsd/dev/santoni_gpu.c: No existe el fichero o el directorio
+0183-santoni-gpu-darwin-asm-separators.patch,CONFLICT,error: bsd/dev/santoni_gpu.c: No existe el fichero o el directorio
+0184-santoni-gpu-startup-visibility.patch,CONFLICT,error: bsd/dev/santoni_gpu.c: No existe el fichero o el directorio
+0185-santoni-gpu-power-failure-record.patch,CONFLICT,error: bsd/dev/santoni_gpu_core.h: No existe el fichero o el directorio
+0186-santoni-gpu-target-clock-list.patch,CONFLICT,error: bsd/dev/santoni_gpu_core.c: No existe el fichero o el directorio
+0187-santoni-gpu-audit-safety-gates.patch,CONFLICT,error: bsd/dev/santoni_gpu_core.h: No existe el fichero o el directorio
+0188-santoni-gpu-ownership-fault-latches.patch,CONFLICT,error: bsd/dev/santoni_gpu_core.c: No existe el fichero o el directorio
+0189-santoni-gpu-gfx3d-ownership-guard.patch,CONFLICT,error: bsd/dev/santoni_gpu_core.c: No existe el fichero o el directorio
+0190-santoni-gpu-clock-completion-checks.patch,CONFLICT,error: bsd/dev/santoni_gpu_core.h: No existe el fichero o el directorio
+0191-santoni-gpu-translation-audit-boundaries.patch,CONFLICT,error: bsd/dev/santoni_gpu_core.c: No existe el fichero o el directorio
+0192-santoni-gpu-a505-paired-stop.patch,CONFLICT,error: bsd/dev/santoni_gpu_core.h: No existe el fichero o el directorio
+0193-santoni-gpu-a50x-resume-boundaries.patch,CONFLICT,error: bsd/dev/santoni_gpu_core.c: No existe el fichero o el directorio
+0194-santoni-gpu-vendor-sp-clock-release.patch,CONFLICT,error: bsd/dev/santoni_gpu_core.h: No existe el fichero o el directorio
+0195-santoni-gpu-hold-partial-resume-power.patch,CONFLICT,error: bsd/dev/santoni_gpu_core.c: No existe el fichero o el directorio
+0196-santoni-gpu-accepted-idle-mask.patch,CONFLICT,error: bsd/dev/santoni_gpu_core.c: No existe el fichero o el directorio
+0197-santoni-gpu-smmu-4k-level-select.patch,CONFLICT,error: bsd/dev/santoni_gpu_core.c: No existe el fichero o el directorio
+0198-santoni-gpu-fsr-fault-mask.patch,CONFLICT,error: bsd/dev/santoni_gpu_core.c: No existe el fichero o el directorio
+0199-santoni-gpu-pas-allocation-preflight.patch,CONFLICT,error: bsd/dev/santoni_gpu.c: No existe el fichero o el directorio
+0200-santoni-gpu-pas-auditable-boundaries.patch,CONFLICT,error: bsd/dev/santoni_gpu.c: No existe el fichero o el directorio
+0201-santoni-gpu-scm-capability-probe.patch,CONFLICT,error: bsd/dev/santoni_gpu.c: No existe el fichero o el directorio
+0202-santoni-gpu-pas-cache-preflight.patch,CONFLICT,error: bsd/dev/santoni_gpu.c: No existe el fichero o el directorio
+0203-santoni-gpu-stock-unsecure-transition.patch,CONFLICT,error: bsd/dev/santoni_gpu.c: No existe el fichero o el directorio
+0204-santoni-gpu-stock-pixel-test.patch,CONFLICT,error: bsd/dev/santoni_gpu.c: No existe el fichero o el directorio
+0205-santoni-gpu-bounded-ib-proof.patch,CONFLICT,error: bsd/dev/santoni_gpu.c: No existe el fichero o el directorio
+0206-santoni-gpu-persistent-session.patch,CONFLICT,error: bsd/dev/santoni_gpu.c: No existe el fichero o el directorio
+0207-santoni-gpu-scalar-user-client.patch,CONFLICT,error: bsd/dev/santoni_gpu.c: No existe el fichero o el directorio
+0208-santoni-gpu-boot-el0-launcher.patch,CONFLICT,error: el parche falló: bsd/conf/files:112
+0209-santoni-gpu-launcher-pmap-declaration.patch,CONFLICT,error: bsd/dev/santoni_gpu_launch.c: No existe el fichero o el directorio
+0210-santoni-gpu-mockfs-lp64-registration.patch,OK,
+0211-santoni-gpu-el0-outcome-trace.patch,CONFLICT,error: bsd/dev/santoni_gpu_launch.c: No existe el fichero o el directorio
+0212-santoni-remoted-platform-workaround.patch,CONFLICT,error: el parche falló: bsd/kern/kern_exec.c:7339
+0213-santoni-gpu-late-launch-observation.patch,CONFLICT,error: bsd/dev/santoni_gpu.c: No existe el fichero o el directorio
+0214-santoni-gpu-trace-path-diagnostics.patch,CONFLICT,error: bsd/dev/santoni_gpu.c: No existe el fichero o el directorio
+0215-santoni-gpu-trace-vnode-dispatch.patch,CONFLICT,error: el parche falló: bsd/vfs/vfs_vnops.c:86
+0216-santoni-gpu-user-fault-observation.patch,OK,
+0217-santoni-gpu-user-fault-osfmk-declarations.patch,OK,
+0218-santoni-gpu-user-fault-code-boundary.patch,OK,
+0219-santoni-gpu-el0-readiness-trace.patch,CONFLICT,error: bsd/dev/santoni_gpu.c: No existe el fichero o el directorio
+0220-santoni-gpu-render-contract.patch,CONFLICT,error: bsd/dev/santoni_gpu_core.c: No existe el fichero o el directorio
+0221-santoni-gpu-live-offscreen-blits.patch,CONFLICT,error: bsd/dev/santoni_gpu.c: No existe el fichero o el directorio
+0222-santoni-gpu-live-cp-readback.patch,CONFLICT,error: bsd/dev/santoni_gpu_core.c: No existe el fichero o el directorio
+0223-santoni-gpu-ui-presentation.patch,CONFLICT,error: bsd/dev/santoni_gpu.c: No existe el fichero o el directorio
+0224-santoni-gpu-graphics-buffers.patch,CONFLICT,error: el parche falló: bsd/conf/files:115
+0225-santoni-gpu-iokit-subdescriptor-header.patch,CONFLICT,error: iokit/Kernel/arm/SantoniGraphics.cpp: No existe el fichero o el directorio
+0226-santoni-gpu-wide-raster-policy.patch,CONFLICT,error: el parche falló: bsd/conf/files:117
+0227-santoni-gpu-renderer-admission.patch,CONFLICT,error: bsd/dev/santoni_gpu_graphics_uapi.h: No existe el fichero o el directorio
+0228-santoni-gpu-renderer-dyld-policy.patch,CONFLICT,error: bsd/kern/sweet_amfi.c: No existe el fichero o el directorio
+0229-santoni-gpu-dyld-caller-context.patch,CONFLICT,error: bsd/kern/sweet_amfi.c: No existe el fichero o el directorio
+0230-santoni-gpu-startup-boundaries.patch,CONFLICT,error: bsd/kern/sweet_amfi.c: No existe el fichero o el directorio
+0231-ugg-goodix-gt9xx-touch.patch,CONFLICT,error: bsd/dev/santoni_sdhci.c: No existe el fichero o el directorio
+0232-ugg-gpu-springboard-coreimage-dyld.patch,CONFLICT,error: iokit/Kernel/arm/SantoniGraphics.cpp: No existe el fichero o el directorio
+0235-ugg-ram-gpu-dma-ceiling.patch,CONFLICT,error: bsd/dev/santoni_gpu_core.h: No existe el fichero o el directorio
+0236-ugg-emmc-50mhz-hs.patch,CONFLICT,error: bsd/dev/santoni_sdhci.c: No existe el fichero o el directorio
+0237-ugg-chipidea-usb-ecm.patch,CONFLICT,error: el parche falló: bsd/conf/files:122
+0238-ugg-wcnss-probe.patch,CONFLICT,error: el parche falló: bsd/conf/files:123
+0239-ugg-gpu-quartzcore-raster.patch,CONFLICT,error: bsd/dev/santoni_gpu_descriptors.c: No existe el fichero o el directorio
