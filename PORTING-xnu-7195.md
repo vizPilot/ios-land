@@ -124,23 +124,27 @@ sigue sin prueba de shaders en hardware; no es el lugar para empezar.
 ## 5. `land` (Redmi 3S) frente a `santoni` (Redmi 4X)
 
 `land` es **MSM8937 + Adreno 505**, prácticamente el mismo silicio que la base
-ya trata como `MSM8937/8940`. Comparten panel **720×1280**. Lo que cambia:
+ya trata como `MSM8937/8940`. Comparten panel **720×1280**. Valores reales ya
+extraídos del dts y del `iomem` de land: ver `docs/land-hardware.md`. Resumen:
 
-- **Almacenamiento**: usa la ruta **eMMC/SDHCI**, no UFS. El parche `0236`
-  (`emmc-50mhz-hs`) y `bsd/dev/santoni_sdhci.c` son la vía; los de UFS
-  (`0028`,`0030`,`0034`) hay que condicionarlos a `land`.
-- **Panel**: misma resolución, distinta secuencia de init/timing → nuevo nodo
-  en `mkadt.py` y driver de panel.
-- **Touch**: `santoni` usa Goodix GT9xx (`0231`); `land` monta otro controlador
-  según lote (FocalTech/Synaptics). Hay que dumpear el real.
-- **PMIC/reguladores y watchdog**: direcciones y modelo a confirmar con el FDT
-  real de `land`.
-- **RAM**: el modelo de 16 GB suele ser 2 GB de RAM → ajustar `MEM_SIZE` y el
-  presupuesto de 4 núcleos de `mkadt.py`.
+- **Almacenamiento**: usa la ruta **eMMC/SDHCI** (`sdhci@7824900`, hc
+  `0x7824900`), no UFS. El parche `0236` (`emmc-50mhz-hs`) y
+  `bsd/dev/santoni_sdhci.c` son la vía; los de UFS (`0028`,`0030`,`0034`) hay
+  que condicionarlos a `land`.
+- **Panel**: 720×1280 HX8394F BOE, 4 lanes; misma resolución, distinta
+  secuencia de init/timing → nuevo nodo en `mkadt.py` y driver de panel.
+- **Touch**: FocalTech **FT5336** en I2C3 `0x78b7000` (slave `0x3e`, IRQ GPIO
+  65); no es el Goodix de santoni.
+- **PMIC/reguladores y watchdog**: PMI8950 en SPMI `0x200f000`; watchdog
+  `0xb017000` e IMEM `0x8600000` (mismos bloques que santoni).
+- **RAM**: 2 GiB; `iomem` muestra un hueco reservado en
+  `0x9ff00000-0xa0200000`, así que `mkadt.py --land` usa
+  `0xA0200000` + 510 MiB.
 - **Identidad Apple**: el userland de iPhone 7 es `iPhone9,1` (D10AP), no
   `iPhone10,3` (D22AP). El ADT y `MobileGestalt` deben falsear `iPhone9,1`.
-  Si el IPSW sale de un iPhone SE 2016, la identidad es `iPhone8,1` (`N69AP`);
-  ambos son arm64 y comparten la generación de kernel `xnu-7195` de iOS 14.
+  Si el IPSW sale de un iPhone SE 2016, la identidad es `iPhone8,1` (`N69AP`,
+  con botón Home); ambos son arm64 y comparten la generación de kernel
+  `xnu-7195` de iOS 14.
 
 Guía de dumps: `tools/land-dump.md`.
 

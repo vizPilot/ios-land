@@ -1,5 +1,11 @@
 # Dumps del Redmi 3S (`land`) para el port
 
+> Estado 2026-12-20: recibidos `land.dts` (device tree de la Custom ROM) y
+> `iomem-land` (`/proc/iomem`). Lo extraído está en `docs/land-hardware.md`.
+> Falta sobre todo la dirección real del framebuffer y la confirmación en
+> caliente del touch (`getevent -p`, `/proc/bus/input/devices`,
+> `/sys/bus/i2c/devices/*/name`).
+
 Necesitamos datos **reales** del equipo para sustituir los valores que la base
 hereda de `santoni` (direcciones MMIO, panel, touch, PMIC, watchdog, mapa de
 RAM). Todo esto es de tu propio dispositivo; guárdalo **fuera** del repo (son

@@ -13,6 +13,11 @@ import adt  # noqa: E402
 # Kernel-managed RAM: strictly above Qualcomm XPU carve-outs (ending at 0x92280000)
 PHYS_BASE = 0x98000000
 MEM_SIZE = 0x28000000  # 640 MiB safe budget (fits within Gigabyte 2 L1 entry for 4K bootstrap pmap)
+# land (Redmi 3S): the running-Android /proc/iomem shows a reserved hole at
+# 0x9ff00000-0xa0200000, so the santoni budget above would cross it. Start
+# after it and stay below 0xC0000000 (Gigabyte 2 L1 entry).
+LAND_PHYS_BASE = 0xA0200000
+LAND_MEM_SIZE = 0x1FE00000  # 510 MiB
 # /arm-io children are relative to this; it must not be 0 (serial_init bails)
 SOC_BASE = 0x01000000
 
@@ -20,8 +25,11 @@ SOC_BASE = 0x01000000
 GICD, GICD_SIZE = 0x0b000000, 0x1000
 GICC, GICC_SIZE = 0x0b002000, 0x1000
 # Continuous splash simplefb left lit by Qualcomm ABL (720x1280 24-bit BGR)
+# land.dts: splash_region@83000000 reg = <0 0x90000000 0 0x1400000>; the
+# +0x1000 offset is inherited from santoni and must be confirmed on hardware.
 FB, FB_SIZE = 0x90001000, 720 * 1280 * 3
 SWEET_ECID = 0x53414e544f4e4901  # 'SANTONI' + 1, synthetic
+LAND_ECID = 0x4C414E4400000001  # 'LAND' + 1, synthetic
 FB_W, FB_H, FB_STRIDE = 720, 1280, 720 * 3
 TIMEBASE = 19200000
 VTIMER_INTID = 20
@@ -64,9 +72,15 @@ def node(name, props=(), children=()):
     return n
 
 
-def build(seed=None, qemu=False, native=False):
-    """qemu=True: same tree, but with QEMU virt's GIC addresses and CNTFRQ (tools/qemu-sweet.py)."""
-    phys_base, mem_size = PHYS_BASE, MEM_SIZE
+def build(seed=None, qemu=False, native=False, land=False):
+    """qemu=True: same tree, but with QEMU virt's GIC addresses and CNTFRQ (tools/qemu-sweet.py).
+    land=True: Redmi 3S memory budget (PHYS_BASE above the 0x9ff00000 hole)."""
+    if land:
+        phys_base, mem_size = LAND_PHYS_BASE, LAND_MEM_SIZE
+        ecid = LAND_ECID
+    else:
+        phys_base, mem_size = PHYS_BASE, MEM_SIZE
+        ecid = SWEET_ECID
     gicd, gicc, timebase = (QEMU_GICD, QEMU_GICC, QEMU_TIMEBASE) if qemu else (GICD, GICC, TIMEBASE)
     seed = seed if seed is not None else os.urandom(64)
     phandle = iter(range(1, 1000))
@@ -78,8 +92,8 @@ def build(seed=None, qemu=False, native=False):
         ('dram-size', u64(mem_size)),
         ('random-seed', seed),
         ('debug-enabled', u32(1)),
-        ('firmware-version', cstr('santoni-shim')),
-        ('system-firmware-version', cstr('santoni-shim')),
+        ('firmware-version', cstr('land-shim' if land else 'santoni-shim')),
+        ('system-firmware-version', cstr('land-shim' if land else 'santoni-shim')),
         # iBoot's SHA-384 of the boot manifest; /sbin/mount -P 1 exits unless
         # it exists (bind mounts /private/preboot/<hex>/usr/standalone/firmware,
         # tolerating a missing directory). Fixed stand-in value.
@@ -96,7 +110,7 @@ def build(seed=None, qemu=False, native=False):
         # files), so e.g. DataMigration never records LastSystemVersion and
         # migrates on every boot. Synthetic ECID (not the phone's); chip-id
         # of the A11 that the iPhone X userland expects.
-        ('unique-chip-id', struct.pack('<Q', SWEET_ECID)),
+        ('unique-chip-id', struct.pack('<Q', ecid)),
         ('chip-id', u32(0x8015)),
         # Security status as on a dev-fused, undemoted board (tuple 0,0,1,1):
         # MobileGestalt reads these from /chosen, and mobileactivationd's
@@ -240,10 +254,14 @@ def build(seed=None, qemu=False, native=False):
 
     # Identity of the iPhone X whose userland runs here: compatible[0] is
     # hw.model/hw.target (D22AP), model is hw.machine/hw.product
-    # (iPhone10,3). 'xiaomi,santoni' and qcom,msm8937 match our target silicon.
+    # (iPhone10,3). 'xiaomi,santoni'/'xiaomi,land' and qcom,msm8937 match our
+    # target silicon. For an iPhone SE 2016 (iPhone8,1/N69AP) userland this
+    # identity must change to N69AP/iPhone8,1, and /product must come from the
+    # real N69AP device tree (not available here).
+    board_compat = cstr('xiaomi,land') if land else cstr('xiaomi,santoni') + cstr('xiaomi,sweet')
     return node('device-tree', [
         ph(),
-        ('compatible', cstr('D22AP') + cstr('iPhone10,3') + cstr('xiaomi,santoni') + cstr('xiaomi,sweet') + cstr('qcom,msm8937') + cstr('AppleARM')),
+        ('compatible', cstr('D22AP') + cstr('iPhone10,3') + board_compat + cstr('qcom,msm8937') + cstr('AppleARM')),
         ('model', cstr('iPhone10,3')),
         ('target-type', cstr('D22')),
         ('target-sub-type', cstr('D22AP')),
@@ -255,9 +273,10 @@ def build(seed=None, qemu=False, native=False):
 
 if __name__ == '__main__':
     if len(sys.argv) < 2:
-        print("Usage: mkadt.py OUT.adt [--dump] [--qemu] [--native]", file=sys.stderr)
+        print("Usage: mkadt.py OUT.adt [--dump] [--qemu] [--native] [--land]", file=sys.stderr)
         sys.exit(1)
-    root = build(qemu='--qemu' in sys.argv, native='--native' in sys.argv)
+    root = build(qemu='--qemu' in sys.argv, native='--native' in sys.argv,
+                 land='--land' in sys.argv)
     blob = adt.serialize(root)
     out_path = sys.argv[1]
     os.makedirs(os.path.dirname(os.path.abspath(out_path)), exist_ok=True)
