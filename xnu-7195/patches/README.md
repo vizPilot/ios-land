@@ -11,7 +11,7 @@ El verificador los mide con:
 PATCHDIR="$PWD/xnu-7195/patches" tools/rebase-check-7195.sh
 ```
 
-Resultado actual: **39/39 aplican en secuencia** sobre el tag
+Resultado actual: **40/40 aplican en secuencia** sobre el tag
 `xnu-7195.141.2` (ver `xnu-7195/rebase-report.csv`). Esto mide *aplicabilidad*,
 no compilación ni arranque (ver §Bloqueos en `../PORTING-xnu-7195.md`).
 
@@ -46,6 +46,7 @@ no compilación ni arranque (ver §Bloqueos en `../PORTING-xnu-7195.md`).
 |---|---|
 | `9001-sweet-7195-build-fixes.patch` | Cuatro huecos que solo aparecen al compilar: `proc_reg.h` no tenía rama para CPUs no-Apple (faltaban `MMU_CLINE`/`MMU_I_CLINE` y el test FSR) → se añade `SWEET`; `files.arm64` pide `osfmk/arm64/amcc_rorgn.c`, que no está en el árbol abierto → stub vacío; `pmap.c` usa `pmap_compilation_service_cdhash(_lock)` y `pmap_cs_log_hacks`, definidos solo en el pmap de x86_64 → se definen en arm; y `MASTER.arm64.santoni` no incluía `config_workqueue`, así que `syscalls.master` no generaba los structs `bsdthread_*`/`workq_*`/`kqueue_workloop_ctl` que usa `bsd/pthread`. |
 | `9002-sweet-commpage-llsc-pthread-compat.patch` | `commpage_asm.s` usaba `casa` (LSE, ARMv8.1) y Cortex-A53 no lo tiene → CAS con `ldaxr`/`stxr` bajo `SWEET`. Además adapta el provider libpthread-514: `KALLOC_TYPE_DEFINE` (inexistente en 7195) se mapea a zonas creadas en `EARLY_BOOT`, y `VARIANT_DYLD=1` compila fuera la ruta `proc_get_pthread_jit_allowlist2` (callback que 7195 no tiene). |
+| `9003-sweet-asm-guards-startup-include.patch` | Los guardas `#if defined(SWEET)` dentro de `.s` nunca se activaban: `SWEET` se define en `SANTONI.h`, que el ensamblador no incluye (el log no tiene ni un `-DSWEET`). Se cambian por `ARM64_BOARD_CONFIG_SWEET` en `start.s` (0004/0010) y `commpage_asm.s` (9002). También re-incluye `kern/startup.h` con `XNU_KERNEL_PRIVATE` para que `__startup_func`/`STARTUP` existan al definir las zonas del provider. |
 
 Además se corrigieron dos detalles de la serie heredada que rompían la
 compilación: `0019`/`0020` definían sus `_INCFLAGS` sin espacio final (el

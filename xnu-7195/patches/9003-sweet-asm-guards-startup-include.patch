@@ -1,0 +1,71 @@
+diff --git a/bsd/pthread/sweet_pthread_compat.h b/bsd/pthread/sweet_pthread_compat.h
+index f474fc9..cc32fae 100644
+--- a/bsd/pthread/sweet_pthread_compat.h
++++ b/bsd/pthread/sweet_pthread_compat.h
+@@ -46,4 +46,13 @@ extern void *sweet_pthread_log_image __asm("__mh_execute_header");
+  */
+ #define VARIANT_DYLD 1
+ 
++/*
++ * __startup_func/STARTUP live behind XNU_KERNEL_PRIVATE in 7195's
++ * kern/startup.h, and this header undefines it above for the provider's kext
++ * view. Include it once with the kernel view for the zone definitions.
++ */
++#define XNU_KERNEL_PRIVATE 1
++#include <kern/startup.h>
++#undef XNU_KERNEL_PRIVATE
++
+ #endif
+diff --git a/osfmk/arm/commpage/commpage_asm.s b/osfmk/arm/commpage/commpage_asm.s
+index 0ab376d..790ae89 100644
+--- a/osfmk/arm/commpage/commpage_asm.s
++++ b/osfmk/arm/commpage/commpage_asm.s
+@@ -273,7 +273,7 @@ _pfz_trylock_and_enqueue:
+ 	mov		w11, #1			 // locked value = w11 = 1
+ 
+ 	// Try to grab the lock
+-#if defined(SWEET)
++#if defined(ARM64_BOARD_CONFIG_SWEET)
+ 	// Cortex-A53 (ARMv8.0) has no LSE atomics: LL/SC compare-and-swap.
+ Lcas_enqueue_retry:
+ 	ldaxr	w10, [x3]
+@@ -333,7 +333,7 @@ _pfz_trylock_and_dequeue:
+ 	mov		w10, wzr		 // unlock value = w10 = 0
+ 	mov		w11, #1			 // locked value = w11 = 1
+ 
+-#if defined(SWEET)
++#if defined(ARM64_BOARD_CONFIG_SWEET)
+ 	// Cortex-A53 (ARMv8.0) has no LSE atomics: LL/SC compare-and-swap.
+ Lcas_dequeue_retry:
+ 	ldaxr	w10, [x2]
+diff --git a/osfmk/arm64/start.s b/osfmk/arm64/start.s
+index c30380f..6e4ead5 100644
+--- a/osfmk/arm64/start.s
++++ b/osfmk/arm64/start.s
+@@ -458,7 +458,7 @@ LEXT(start_first_cpu)
+ 	mov		x20, x0
+ 	mov		x21, #0
+ 
+-#if defined(SWEET)
++#if defined(ARM64_BOARD_CONFIG_SWEET)
+ 	/* Stage 0: white 64x32 band, no stack or page tables needed. */
+ 	MOV64	x0, (0x9c000000 + 2368 * 4320)
+ 	mov		w1, #-1
+@@ -622,7 +622,7 @@ Lkernelcache_base_found:
+ 	lsr		x5,  x24, #(ARM_TT_L2_SHIFT)
+ 	create_bootstrap_mapping x14, x15, x5, x3, x2, x9, x10, x11, x12, x13
+ 
+-#if defined(SWEET)
++#if defined(ARM64_BOARD_CONFIG_SWEET)
+ 	/*
+ 	 * Splash framebuffer: one 32MB Normal-NC block in the EXISTING V=P
+ 	 * L2 table. Both framebuffer and RAM use L1 index 0; another call to
+@@ -792,7 +792,7 @@ common_start:
+ 	MSR_SCTLR_EL1_X0
+ 	isb		sy
+ 
+-#if !defined(SWEET)
++#if !defined(ARM64_BOARD_CONFIG_SWEET)
+ 	MOV64	x1, SCTLR_EL1_DEFAULT
+ #if HAS_APPLE_PAC
+ 	orr		x1, x1, #(SCTLR_PACIB_ENABLED)

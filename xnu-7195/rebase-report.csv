@@ -38,3 +38,4 @@ patch,status,detail
 0218-santoni-gpu-user-fault-code-boundary.patch,OK,
 9001-sweet-7195-build-fixes.patch,OK,
 9002-sweet-commpage-llsc-pthread-compat.patch,OK,
+9003-sweet-asm-guards-startup-include.patch,OK,
