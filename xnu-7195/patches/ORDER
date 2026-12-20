@@ -38,3 +38,4 @@
 0216-santoni-gpu-user-fault-observation.patch
 0217-santoni-gpu-user-fault-osfmk-declarations.patch
 0218-santoni-gpu-user-fault-code-boundary.patch
+9001-sweet-7195-build-fixes.patch

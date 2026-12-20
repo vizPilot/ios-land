@@ -36,3 +36,4 @@ patch,status,detail
 0216-santoni-gpu-user-fault-observation.patch,OK,
 0217-santoni-gpu-user-fault-osfmk-declarations.patch,OK,
 0218-santoni-gpu-user-fault-code-boundary.patch,OK,
+9001-sweet-7195-build-fixes.patch,OK,

@@ -46,9 +46,10 @@ El informe completo de la serie heredada está en
 ### 2.1 Serie forward-portada (estado actual)
 
 El set propio vive en `xnu-7195/patches/` y se aplica en el orden de
-`xnu-7195/patches/ORDER` (no numérico). Ahora mismo son **37 parches**:
-la Fase 1 portada + la semilla que ya aplicaba + Fases 2-3 parciales. Resultado
-medido: **37/37 aplican en secuencia** sobre `xnu-7195.141.2`.
+`xnu-7195/patches/ORDER` (no numérico). Ahora mismo son **38 parches**:
+la Fase 1 portada + la semilla que ya aplicaba + Fases 2-3 parciales + las
+correcciones de compilación. Resultado medido: **38/38 aplican en secuencia**
+sobre `xnu-7195.141.2`.
 
 Eso significa que el árbol de parches es coherente y reproducible, **no** que
 compile ni arranque: eso requiere macOS + Xcode 16 y hardware. Los detalles de

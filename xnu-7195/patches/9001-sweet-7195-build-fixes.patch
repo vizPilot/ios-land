@@ -1,0 +1,78 @@
+diff --git a/config/MASTER.arm64.santoni b/config/MASTER.arm64.santoni
+index 3be8940..7956ead 100644
+--- a/config/MASTER.arm64.santoni
++++ b/config/MASTER.arm64.santoni
+@@ -25,7 +25,7 @@
+ #  KERNEL_RELEASE = [ KERNEL_BASE ]
+ #  KERNEL_DEV =     [ KERNEL_BASE development mach_assert config_xnupost proc_ref_debug config_proc_resource_limits ]
+ #  KERNEL_DEBUG =   [ KERNEL_BASE debug mach_assert config_xnupost config_waitq_stats config_workloop_debug config_proc_resource_limits ]
+-#  BSD_BASE =       [ mach_bsd sysv_sem sysv_msg sysv_shm config_netboot config_imageboot psynch config_proc_uuid_policy config_coredump pgo config_personas ]
++#  BSD_BASE =       [ mach_bsd sysv_sem sysv_msg sysv_shm config_netboot config_imageboot config_workqueue psynch config_proc_uuid_policy config_coredump pgo config_personas ]
+ #  BSD_RELEASE =    [ BSD_BASE ]
+ #  BSD_DEV =        [ BSD_BASE config_vnguard ]
+ #  BSD_DEBUG =      [ BSD_BASE config_vnguard ]
+diff --git a/osfmk/arm/pmap.c b/osfmk/arm/pmap.c
+index 9cd9436..fde5c28 100644
+--- a/osfmk/arm/pmap.c
++++ b/osfmk/arm/pmap.c
+@@ -672,6 +672,17 @@ static struct pmap_image4_trust_cache *pmap_image4_trust_caches MARK_AS_PMAP_DAT
+ 
+ MARK_AS_PMAP_DATA SIMPLE_LOCK_DECLARE(pmap_loaded_trust_caches_lock, 0);
+ 
++/*
++ * sweet: pmap_set_compilation_service_cdhash_internal() and
++ * pmap_match_compilation_service_cdhash_internal() are compiled for arm64,
++ * but these were only ever defined in the x86_64 pmap (or Apple's closed PPL).
++ */
++MARK_AS_PMAP_DATA SIMPLE_LOCK_DECLARE(pmap_compilation_service_cdhash_lock, 0);
++MARK_AS_PMAP_DATA uint8_t pmap_compilation_service_cdhash[CS_CDHASH_LEN];
++#if DEVELOPMENT || DEBUG
++MARK_AS_PMAP_DATA boolean_t pmap_cs_log_hacks = FALSE;
++#endif
++
+ 
+ /*
+  * Represents a tlb range that will be flushed before exiting
+diff --git a/osfmk/arm/proc_reg.h b/osfmk/arm/proc_reg.h
+index d599007..20104d1 100644
+--- a/osfmk/arm/proc_reg.h
++++ b/osfmk/arm/proc_reg.h
+@@ -266,7 +266,7 @@
+ 
+ #define DFSR_WRITE     0x00000800 /* write data abort fault */
+ 
+-#if defined (ARMA7) || defined (APPLE_ARM64_ARCH_FAMILY) || defined (BCM2837)
++#if defined (ARMA7) || defined (APPLE_ARM64_ARCH_FAMILY) || defined (BCM2837) || defined (SWEET)
+ 
+ #define TEST_FSR_VMFAULT(status) \
+ 	(((status) == FSR_PFAULT)     \
+@@ -390,6 +390,14 @@
+ /* D-Cache. */
+ #define MMU_CLINE   6
+ 
++#elif defined (SWEET) /* Qualcomm MSM8937: Cortex-A53 */
++
++/* I-Cache. 64-byte lines (ARMv8 minimum). */
++#define MMU_I_CLINE 6
++
++/* D-Cache. */
++#define MMU_CLINE   6
++
+ #else
+ #error processor not supported
+ #endif
+diff --git a/osfmk/arm64/amcc_rorgn.c b/osfmk/arm64/amcc_rorgn.c
+new file mode 100644
+index 0000000..963cdc1
+--- /dev/null
++++ b/osfmk/arm64/amcc_rorgn.c
+@@ -0,0 +1,9 @@
++/*
++ * sweet: files.arm64 builds this for nos_arm_asm, but the source only ships
++ * in Apple's closed per-SoC library. It implements the AMCC read-only region
++ * (KTRR/CTRR kernel text lockdown), which needs Apple memory controller
++ * hardware; nothing references it on SWEET (no KERNEL_INTEGRITY_KTRR/CTRR).
++ */
++#include <stdint.h>
++
++static const uint8_t sweet_no_amcc_rorgn __attribute__((unused)) = 0;

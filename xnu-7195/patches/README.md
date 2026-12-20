@@ -11,7 +11,7 @@ El verificador los mide con:
 PATCHDIR="$PWD/xnu-7195/patches" tools/rebase-check-7195.sh
 ```
 
-Resultado actual: **37/37 aplican en secuencia** sobre el tag
+Resultado actual: **38/38 aplican en secuencia** sobre el tag
 `xnu-7195.141.2` (ver `xnu-7195/rebase-report.csv`). Esto mide *aplicabilidad*,
 no compilación ni arranque (ver §Bloqueos en `../PORTING-xnu-7195.md`).
 
@@ -40,7 +40,19 @@ no compilación ni arranque (ver §Bloqueos en `../PORTING-xnu-7195.md`).
 | `0032-sweet-bearssl-sha1.patch` | Aplica casi entero; solo se recoloca el `#endif` del bloque BearSSL en `corecrypto_sha1.c` (7195 intercala `SHA1UpdateUsePhysicalAddress`). Contexto de `libkern/conf/files` desplazado. |
 | `0033-sweet-bearssl-sha384-sha512.patch` | Aplica entero con offset; sin cambios de contenido. |
 
-## Semilla (aplican sin tocar, copiados tal cual)
+## Forward-portados (correcciones de compilación)
+
+| Parche | Qué se adaptó a 7195 |
+|---|---|
+| `9001-sweet-7195-build-fixes.patch` | Cuatro huecos que solo aparecen al compilar: `proc_reg.h` no tenía rama para CPUs no-Apple (faltaban `MMU_CLINE`/`MMU_I_CLINE` y el test FSR) → se añade `SWEET`; `files.arm64` pide `osfmk/arm64/amcc_rorgn.c`, que no está en el árbol abierto → stub vacío; `pmap.c` usa `pmap_compilation_service_cdhash(_lock)` y `pmap_cs_log_hacks`, definidos solo en el pmap de x86_64 → se definen en arm; y `MASTER.arm64.santoni` no incluía `config_workqueue`, así que `syscalls.master` no generaba los structs `bsdthread_*`/`workq_*`/`kqueue_workloop_ctl` que usa `bsd/pthread`. |
+
+Además se corrigieron dos detalles de la serie heredada que rompían la
+compilación: `0019`/`0020` definían sus `_INCFLAGS` sin espacio final (el
+Makefile concatena el último `-I` con el nombre del fuente → `clang: error:
+no input files`), y `0028` usaba `KMA_DATA`, que no existe en 7195
+(sustituido por `KMA_NONE`).
+
+## Semilla (aplican sin tocar; `0019`, `0020` y `0028` llevan correcciones menores de compilación)
 
 `0001`, `0006`, `0007`, `0019`, `0020`, `0023`, `0024`, `0027`, `0028`, `0030`,
 `0034`, `0039`, `0042`, `0048`, `0052`, `0070`, `0101`, `0171`, `0210`, `0216`,
