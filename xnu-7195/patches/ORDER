@@ -41,3 +41,4 @@
 9001-sweet-7195-build-fixes.patch
 9002-sweet-commpage-llsc-pthread-compat.patch
 9003-sweet-asm-guards-startup-include.patch
+9004-sweet-link-fixes.patch

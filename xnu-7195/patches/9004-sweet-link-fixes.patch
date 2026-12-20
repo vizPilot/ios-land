@@ -1,0 +1,81 @@
+diff --git a/bsd/conf/files b/bsd/conf/files
+index 96e56c2..7bcceac 100644
+--- a/bsd/conf/files
++++ b/bsd/conf/files
+@@ -142,6 +142,7 @@ bsd/dev/random/randomdev.c		standard
+ 
+ bsd/dev/memdev.c			standard
+ bsd/dev/sweet_ufs.c			standard
++bsd/dev/santoni_gpu_user_launch_stub.c	standard
+ bsd/dev/mem.c				standard
+ bsd/dev/munge.c 			optional config_requires_u32_munging
+ bsd/dev/unix_startup.c			standard
+diff --git a/bsd/dev/santoni_gpu_user_launch_stub.c b/bsd/dev/santoni_gpu_user_launch_stub.c
+new file mode 100644
+index 0000000..cae84ec
+--- /dev/null
++++ b/bsd/dev/santoni_gpu_user_launch_stub.c
+@@ -0,0 +1,21 @@
++/*
++ * Stub for the santoni GPU EL0 launcher symbols referenced by the user-fault
++ * observation path (0216-0218) in sleh.c. The launcher itself
++ * (bsd/dev/santoni_gpu_*) is not part of the xnu-7195 set yet; until it is
++ * ported these report "not launched", so the fault hook stays inert.
++ */
++#include <stdbool.h>
++#include <stdint.h>
++
++bool
++santoni_gpu_user_launch_mount_published(void)
++{
++	return false;
++}
++
++bool
++santoni_gpu_user_launch_worker_ready(uint32_t mode)
++{
++	(void)mode;
++	return false;
++}
+diff --git a/config/MASTER.arm64.santoni b/config/MASTER.arm64.santoni
+index 7956ead..e5766da 100644
+--- a/config/MASTER.arm64.santoni
++++ b/config/MASTER.arm64.santoni
+@@ -25,7 +25,7 @@
+ #  KERNEL_RELEASE = [ KERNEL_BASE ]
+ #  KERNEL_DEV =     [ KERNEL_BASE development mach_assert config_xnupost proc_ref_debug config_proc_resource_limits ]
+ #  KERNEL_DEBUG =   [ KERNEL_BASE debug mach_assert config_xnupost config_waitq_stats config_workloop_debug config_proc_resource_limits ]
+-#  BSD_BASE =       [ mach_bsd sysv_sem sysv_msg sysv_shm config_netboot config_imageboot config_workqueue psynch config_proc_uuid_policy config_coredump pgo config_personas ]
++#  BSD_BASE =       [ mach_bsd sysv_sem sysv_msg sysv_shm config_imageboot config_workqueue psynch config_proc_uuid_policy config_coredump pgo config_personas ]
+ #  BSD_RELEASE =    [ BSD_BASE ]
+ #  BSD_DEV =        [ BSD_BASE config_vnguard ]
+ #  BSD_DEBUG =      [ BSD_BASE config_vnguard ]
+@@ -33,7 +33,7 @@
+ #  FILESYS_RELEASE= [ FILESYS_BASE ]
+ #  FILESYS_DEV =    [ FILESYS_BASE config_iocount_trace ]
+ #  FILESYS_DEBUG =  [ FILESYS_BASE config_iocount_trace ]
+-#  NFS =            [ nfsserver ]
++#  NFS =            [ ]
+ #  SKYWALK_BASE =   [ skywalk config_nexus_user_pipe config_nexus_kernel_pipe config_nexus_monitor config_nexus_flowswitch config_nexus_netif ]
+ #  SKYWALK_RELEASE = [ SKYWALK_BASE ]
+ #  SKYWALK_DEV =    [ SKYWALK_BASE ]
+diff --git a/osfmk/arm/pmap.c b/osfmk/arm/pmap.c
+index fde5c28..7a1709c 100644
+--- a/osfmk/arm/pmap.c
++++ b/osfmk/arm/pmap.c
+@@ -15190,6 +15190,15 @@ pmap_match_compilation_service_cdhash(const uint8_t cdhash[CS_CDHASH_LEN])
+ #endif
+ }
+ 
++#if !XNU_MONITOR
++kern_return_t
++pmap_cs_allow_invalid(__unused pmap_t pmap)
++{
++	// Unsupported on this architecture (defined for x86_64 only upstream).
++	return KERN_SUCCESS;
++}
++#endif /* !XNU_MONITOR */
++
+ MARK_AS_PMAP_TEXT static void
+ pmap_footprint_suspend_internal(
+ 	vm_map_t        map,

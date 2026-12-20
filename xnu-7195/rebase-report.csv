@@ -39,3 +39,4 @@ patch,status,detail
 9001-sweet-7195-build-fixes.patch,OK,
 9002-sweet-commpage-llsc-pthread-compat.patch,OK,
 9003-sweet-asm-guards-startup-include.patch,OK,
+9004-sweet-link-fixes.patch,OK,
