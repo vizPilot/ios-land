@@ -16,7 +16,7 @@ Fuentes aportadas por el dueño del equipo (no se versionan):
 | RAM | 2 GiB: `0x80000000`+1 GiB y `0xC0000000`+1 GiB | dts `memory` |
 | RAM libre en Android | `0x8d000000-0x9fefffff` y `0xa0200000-0xffffffff` | iomem |
 | Carveouts fijos | `0x84a00000`+30 MiB (other_ext), `0x86800000`+80 MiB (modem), `0x8b800000`+17 MiB (adsp fw), `0x8c900000`+7 MiB (wcnss fw) → acaban en `0x8d000000` | dts `reserved-memory` |
-| Splash / framebuffer | región `0x90000000` + `0x1400000` (20 MiB) | dts `splash_region@83000000` |
+| Splash / framebuffer | región `0x90000000` + `0x1400000` (20 MiB); ABL deja la pantalla encendida en DSI0 (`bootloader display is on, intf_sel=0x00000100`) | dts `splash_region@83000000` + dmesg |
 | Panel | HX8394F (Himax) BOE, 720x1280, 24 bpp, 4 lanes, video mode 60 Hz | dts `qcom,mdss_dsi_hx8394f_boe_720p_video` + bootargs |
 | DSI | ctrl0 `0x1a94000`, PHY `0x1a94400`, PHY reg `0x1a94b80`, misc `0x193e000`; MDP `0x1a00000` | dts |
 | Backlight | WLED del PMI8950 (`bl_ctrl_wled`) | dts |
@@ -50,9 +50,9 @@ Fuentes aportadas por el dueño del equipo (no se versionan):
 
 ## Pendiente de volcar del equipo
 
-- Dirección exacta del framebuffer que deja ABL dentro de la región splash
-  (`dmesg | grep -iE 'splash|fb0|mdss'`); por ahora se hereda `0x90001000`.
+- Confirmar en hardware la dirección del framebuffer: `mkadt.py --land`
+  anuncia `0x90000000` (inicio de la región splash); santoni usa
+  `0x90001000`. Si la imagen sale desplazada, es ese el offset.
 - `getevent -p` / `/proc/bus/input/devices` para confirmar el touch real de la
   unidad.
 - `/sys/bus/i2c/devices/*/name` y `dmesg` de reguladores del panel/touch.
-- Modelo exacto de RAM (2 GB confirmado por dts/iomem).

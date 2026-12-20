@@ -25,9 +25,12 @@ SOC_BASE = 0x01000000
 GICD, GICD_SIZE = 0x0b000000, 0x1000
 GICC, GICC_SIZE = 0x0b002000, 0x1000
 # Continuous splash simplefb left lit by Qualcomm ABL (720x1280 24-bit BGR)
-# land.dts: splash_region@83000000 reg = <0 0x90000000 0 0x1400000>; the
-# +0x1000 offset is inherited from santoni and must be confirmed on hardware.
+# land.dts: splash_region@83000000 reg = <0 0x90000000 0 0x1400000>. The
+# bootloader leaves the display on (mdss_mdp_probe: "bootloader display is
+# on"), so the framebuffer is assumed to start at the region base; santoni's
+# 0x90001000 likely mirrors its own region start. Confirm on hardware.
 FB, FB_SIZE = 0x90001000, 720 * 1280 * 3
+LAND_FB = 0x90000000
 SWEET_ECID = 0x53414e544f4e4901  # 'SANTONI' + 1, synthetic
 LAND_ECID = 0x4C414E4400000001  # 'LAND' + 1, synthetic
 FB_W, FB_H, FB_STRIDE = 720, 1280, 720 * 3
@@ -206,7 +209,7 @@ def build(seed=None, qemu=False, native=False, land=False):
 
     fbcon = node('sweet-fbcon', [
         ph(),
-        ('reg', u64(FB, FB_SIZE)),
+        ('reg', u64(LAND_FB if land else FB, FB_SIZE)),
         ('width', u32(FB_W)),
         ('height', u32(FB_H)),
         ('stride', u32(FB_STRIDE)),
