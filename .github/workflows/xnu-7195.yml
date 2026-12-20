@@ -120,7 +120,9 @@ jobs:
           set -o pipefail
           : > ../patch-apply.log
           ccache -z
-          bash build.sh --kc 2>&1 | tee ../build.log
+          # No --kc: kernel collection creation targets arm64e and needs ipsw;
+          # we only need kernel.<config> from `make install`.
+          bash build.sh 2>&1 | tee ../build.log
           status=${PIPESTATUS[0]}
           ccache -s
           exit $status
@@ -143,6 +145,19 @@ jobs:
             exit 1
           fi
           echo "no port patch skipped"
+
+      - name: Summarize compile errors
+        if: always()
+        run: |
+          if [ ! -f build.log ]; then
+            echo "no build.log" >> "$GITHUB_STEP_SUMMARY"; exit 0
+          fi
+          {
+            echo '### xnu-7195 build'
+            echo '```'
+            grep -E 'error:|fatal error:|Undefined symbols|ld: ' build.log | head -80 || true
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Collect
         if: always()
