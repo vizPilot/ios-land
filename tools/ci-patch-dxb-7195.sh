@@ -10,6 +10,11 @@ mkdir -p "$DXB/patches/7195"
 : > "$DXB/patches/7195/.keep"
 cp "$WORKSPACE/xnu-7195/patches/ORDER" "$DXB/patches/7195/ORDER"
 cp "$WORKSPACE"/xnu-7195/patches/*.patch "$DXB/patches/7195/"
+# dxb runs patches/*.sh before applying *.patch; BearSSL and libpthread
+# sources are fetched at pinned commits by these scripts, not stored in git.
+if compgen -G "$WORKSPACE"'/xnu-7195/patches/*.sh' >/dev/null; then
+	cp "$WORKSPACE"/xnu-7195/patches/*.sh "$DXB/patches/7195/"
+fi
 
 python3 - "$DXB/build.sh" <<'PY'
 import pathlib, sys

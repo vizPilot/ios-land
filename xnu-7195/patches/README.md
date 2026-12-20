@@ -52,6 +52,11 @@ Makefile concatena el último `-I` con el nombre del fuente → `clang: error:
 no input files`), y `0028` usaba `KMA_DATA`, que no existe en 7195
 (sustituido por `KMA_NONE`).
 
+`0019-stage-libpthread.sh` y `0020-stage-bearssl.sh` viven también en este
+directorio: descargan libpthread y BearSSL en commits fijos porque sus fuentes
+no están en git. `tools/ci-patch-dxb-7195.sh` los copia a `dxb/patches/7195/`,
+donde darwin-xnu-build los ejecuta antes de aplicar los parches.
+
 ## Semilla (aplican sin tocar; `0019`, `0020` y `0028` llevan correcciones menores de compilación)
 
 `0001`, `0006`, `0007`, `0019`, `0020`, `0023`, `0024`, `0027`, `0028`, `0030`,
