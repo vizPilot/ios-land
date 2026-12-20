@@ -20,7 +20,10 @@ Fuentes aportadas por el dueño del equipo (no se versionan):
 | Panel | HX8394F (Himax) BOE, 720x1280, 24 bpp, 4 lanes, video mode 60 Hz | dts `qcom,mdss_dsi_hx8394f_boe_720p_video` + bootargs |
 | DSI | ctrl0 `0x1a94000`, PHY `0x1a94400`, PHY reg `0x1a94b80`, misc `0x193e000`; MDP `0x1a00000` | dts |
 | Backlight | WLED del PMI8950 (`bl_ctrl_wled`) | dts |
-| Touch | FocalTech **FT5336**, I2C3 `0x78b7000`, slave `0x3e`, IRQ GPIO 65, flanco de bajada | dts `ftech@3E` |
+| Touch | FocalTech **FT5336/FT5x06** (`ft5x06_720p`), I2C3 `0x78b7000`, slave `0x3e`, IRQ GPIO 65, flanco de bajada | dts `ftech@3E` + `/proc/bus/input/devices` |
+| Touch (2º) | `ist30xx-ts` en I2C3 `0x50` (driver presente; confirmar si es real) | `/sys/bus/i2c/devices` |
+| LED | AW2013 en I2C2 `0x45` | `/sys/bus/i2c/devices` |
+| Botones | Power/VolUp en `qpnp_pon` + `wg_pwrkey`, VolDown en `soc:gpio_keys`; huella `gf3208` | `/proc/bus/input/devices` |
 | eMMC | SDCC1: hc `0x7824900` (0x500), core `0x7824000` (0x800), cmdq `0x7824e00` (0x200), 8-bit, HS400/HS200 | dts `sdhci@7824900` |
 | SD | SDCC2 `0x7864900` | dts `sdhci@7864900` |
 | PMIC | PMI8950/PM8950, SPMI arbiter `0x200f000` | dts |
@@ -39,8 +42,11 @@ Fuentes aportadas por el dueño del equipo (no se versionan):
   (`< 0xC0000000`).
 - **Panel**: mismo tamaño 720x1280, pero es HX8394F con secuencia de init y
   timings propios; no es el panel de santoni.
-- **Touch**: FT5336, no Goodix → el driver de santoni no sirve; hace falta uno
-  focaltech (I2C3, IRQ GPIO 65).
+- **Touch**: FT5x06 (FT5336), no Goodix → el driver de santoni de 8796 ya tiene
+  una ruta FocalTech FT5435 (`santoni_ft5435_*`) y `0231` añade Goodix al lado;
+  para land hay que portar la ruta FT5435 y distinguir FT5336 por ID
+  (`0x5336`), con I2C3 e IRQ GPIO 65. Ejes confirmados: X 0-720, Y 0-1280,
+  9 slots, presión 16 bits.
 - **Almacenamiento**: eMMC por SDHCI, no UFS (los parches UFS heredados deben
   condicionarse a `land`).
 - **Identidad Apple**: si el userland es del iPhone SE 2016, es
@@ -53,6 +59,7 @@ Fuentes aportadas por el dueño del equipo (no se versionan):
 - Confirmar en hardware la dirección del framebuffer: `mkadt.py --land`
   anuncia `0x90000000` (inicio de la región splash); santoni usa
   `0x90001000`. Si la imagen sale desplazada, es ese el offset.
-- `getevent -p` / `/proc/bus/input/devices` para confirmar el touch real de la
-  unidad.
-- `/sys/bus/i2c/devices/*/name` y `dmesg` de reguladores del panel/touch.
+- Reguladores reales del panel/touch desde `dmesg` (el dts da los supplies
+  pero no los voltajes efectivos).
+- Confirmar si el `ist30xx-ts` de `0x50` es un segundo controlador real o un
+  driver huérfano.
