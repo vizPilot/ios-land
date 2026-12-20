@@ -11,7 +11,7 @@ El verificador los mide con:
 PATCHDIR="$PWD/xnu-7195/patches" tools/rebase-check-7195.sh
 ```
 
-Resultado actual: **34/34 aplican en secuencia** sobre el tag
+Resultado actual: **37/37 aplican en secuencia** sobre el tag
 `xnu-7195.141.2` (ver `xnu-7195/rebase-report.csv`). Esto mide *aplicabilidad*,
 no compilación ni arranque (ver §Bloqueos en `../PORTING-xnu-7195.md`).
 
@@ -32,6 +32,14 @@ no compilación ni arranque (ver §Bloqueos en `../PORTING-xnu-7195.md`).
 | `0016-sweet-device-tree-platform-expert.patch` | Aplica limpio. |
 | `0018-sweet-boot-cpu-driver.patch` | Aplica limpio. |
 
+## Forward-portados (Fases 2-3: memoria, cripto)
+
+| Parche | Qué se adaptó a 7195 |
+|---|---|
+| `0008-sweet-fill-closed-lib-gaps.patch` | Versión reducida: en 7195 `osfmk/arm64/kpc.c` ya trae el backend stub `#else !APPLE_ARM64_ARCH_FAMILY`, y `pmap_phys_write_disable`, `pmap_cs_lockdown_pages` y `CleanPoC_DcacheRegion_Force_nopreempt` no existen o ya están completos. Se conservan: `ml_enable_monitor()` vacío bajo `SWEET` (arm_vm_init lo llama siempre y la definición de Apple solo está en la lib cerrada), `LEXT(clean_mmu_dcache)` (7195 exporta el símbolo sin etiqueta) y `.global SleepToken` dentro de `#if WITH_CLASSIC_S2R`. Se descartan los hunks de `MASTER.arm64.sweet`: el target real es SANTONI y su MASTER ya lista `kperf kpc`. |
+| `0032-sweet-bearssl-sha1.patch` | Aplica casi entero; solo se recoloca el `#endif` del bloque BearSSL en `corecrypto_sha1.c` (7195 intercala `SHA1UpdateUsePhysicalAddress`). Contexto de `libkern/conf/files` desplazado. |
+| `0033-sweet-bearssl-sha384-sha512.patch` | Aplica entero con offset; sin cambios de contenido. |
+
 ## Semilla (aplican sin tocar, copiados tal cual)
 
 `0001`, `0006`, `0007`, `0019`, `0020`, `0023`, `0024`, `0027`, `0028`, `0030`,
@@ -42,6 +50,29 @@ no compilación ni arranque (ver §Bloqueos en `../PORTING-xnu-7195.md`).
 
 - `0002` (UIO_STACKBUF) es **descartable** para 7195: el código todavía usa
   `char uio_buf[]`, sin el `uio_stackbuf_t` sobre-alineado que motivó el parche.
+- `0005` (non-PAC build fixes) es **descartable** para 7195: su único cambio era
+  renombrar un `reserved10` duplicado en `struct pmap`, y en `osfmk/arm/pmap.h`
+  de 7195 solo existe uno.
+- `0013` (kmem RNG sin corecrypto) es **descartable**: 7195 no tiene el generador
+  por sizeclass de `vm_kern.c` que el parche modifica.
+- `0021` (mockfs ramdisk root) es **descartable**: el `kalloc_type` de mockfs y
+  el `ioblockstoragedriverClass` de `IOService.cpp` no existen en 7195, y el
+  MASTER de SANTONI ya incluye `mockfs`.
+- `0022` (ramdisk sin IOMedia) es **descartable**: el código de `iomediaClass`
+  en `IOService.cpp` no existe en 7195.
+- `0029` (root sin sellar) **no aplica**: en 7195 el chequeo de sellado está
+  bajo `XNU_TARGET_OS_OSX && __arm64__`, que no se compila en un build iOS.
+- `0014` (PRNG HMAC) **necesita reescritura**, no un simple rebase: el bloque
+  SWEET del parche heredado usa `ctx->drbg_info`/`ctx->drbg_state`, que no
+  existen en `struct cckprng_ctx` de 7195 (la API de corecrypto es anterior).
+  La parte de `entropy.c` sí es portable tal cual.
+- `0026`/`0031` (HFS builtin / root rw) están **bloqueados**: dependen de las
+  fuentes `bsd/sweet_hfs/`, que no están en este repo ni las añade ningún
+  parche de la serie heredada (se aportan desde el proyecto sweet).
+- `0025`, `0035`, `0036`, `0038` (AMFI/keystore) **bloqueados**: 7195 no tiene
+  `libkern/amfi/amfi.h` ni `amfi_interface_register` en el árbol open source
+  (llegaron después o viven en el KDK). Haría falta backportar la interfaz AMFI
+  antes de portar estos parches; `0037` (bindfs) depende de esa cadena.
 - `0003` y `0010` referencian `iso_font`, que 7195 solo define en
   `osfmk/console/iso_font.c` (incluido por `video_console.c`). Para enlazar hay
   que habilitar el componente `video_console` en la config de `SANTONI`.

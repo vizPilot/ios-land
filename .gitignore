@@ -28,3 +28,6 @@ scratch/
 /.gemini/
 
 *session*.md
+
+# local xnu-7195 source tree (fetch-tree.sh)
+xnu-7195-src/

@@ -14,6 +14,7 @@
 0010-sweet-early-framebuffer-debug.patch
 0011-sweet-physmap-alignment-padding.patch
 0012-sweet-keep-debug-console-after-ttbr0.patch
+0008-sweet-fill-closed-lib-gaps.patch
 0016-sweet-device-tree-platform-expert.patch
 0018-sweet-boot-cpu-driver.patch
 0019-sweet-builtin-pthread.patch
@@ -21,6 +22,8 @@
 0023-sweet-builtin-sha256-for-libkern.patch
 0024-sweet-mockfs-virtual-ramdisk-io.patch
 0027-sweet-bearssl-md5.patch
+0032-sweet-bearssl-sha1.patch
+0033-sweet-bearssl-sha384-sha512.patch
 0028-sweet-ufs-root-device.patch
 0030-sweet-ufs-writes.patch
 0034-sweet-ufs-dma-above-4g.patch

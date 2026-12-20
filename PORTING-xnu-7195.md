@@ -46,9 +46,9 @@ El informe completo de la serie heredada está en
 ### 2.1 Serie forward-portada (estado actual)
 
 El set propio vive en `xnu-7195/patches/` y se aplica en el orden de
-`xnu-7195/patches/ORDER` (no numérico). Ahora mismo son **34 parches**:
-la Fase 1 portada + la semilla que ya aplicaba. Resultado medido:
-**34/34 aplican en secuencia** sobre `xnu-7195.141.2`.
+`xnu-7195/patches/ORDER` (no numérico). Ahora mismo son **37 parches**:
+la Fase 1 portada + la semilla que ya aplicaba + Fases 2-3 parciales. Resultado
+medido: **37/37 aplican en secuencia** sobre `xnu-7195.141.2`.
 
 Eso significa que el árbol de parches es coherente y reproducible, **no** que
 compile ni arranque: eso requiere macOS + Xcode 16 y hardware. Los detalles de
@@ -139,6 +139,8 @@ ya trata como `MSM8937/8940`. Comparten panel **720×1280**. Lo que cambia:
   presupuesto de 4 núcleos de `mkadt.py`.
 - **Identidad Apple**: el userland de iPhone 7 es `iPhone9,1` (D10AP), no
   `iPhone10,3` (D22AP). El ADT y `MobileGestalt` deben falsear `iPhone9,1`.
+  Si el IPSW sale de un iPhone SE 2016, la identidad es `iPhone8,1` (`N69AP`);
+  ambos son arm64 y comparten la generación de kernel `xnu-7195` de iOS 14.
 
 Guía de dumps: `tools/land-dump.md`.
 
@@ -188,8 +190,23 @@ XNU7195=/ruta/al/xnu-7195 PATCHDIR=$PWD/xnu-7195/patches tools/rebase-check-7195
 - [x] Clasificación core vs adds-files y lista de 104 archivos faltantes.
 - [x] Guía de dumps de `land`.
 - [x] Fase 1 (boot/consola) forward-portada a `xnu-7195/patches/` (34/34 aplican).
+- [x] Fase 2 parcial: `0008` reducido a los huecos que siguen existiendo en 7195;
+      `0005` descartado por obsoleto (ver `xnu-7195/patches/README.md`).
+- [x] Fase 3 parcial: `0032` y `0033` portados; `0013` descartado; `0014`
+      identificado como reescritura (cckprng de 7195 no tiene `drbg_state`).
 - [ ] Fase 1 compilada en macOS + Xcode 16.
 - [ ] Fases 2-5.
 - [ ] Drivers de `land` (panel, touch, PMIC, eMMC).
-- [ ] Rootfs iOS 14 + ADT `iPhone9,1`.
+- [ ] Rootfs iOS 14 + ADT `iPhone8,1` (iPhone SE 2016; el documento heredado
+      asumía `iPhone9,1`/iPhone 7, misma generación de kernel xnu-7195).
 - [ ] Prueba en hardware.
+
+## 9. Compilación por CI
+
+Sí: `.github/workflows/xnu-7195.yml` (rama `port/xnu-7195`) compila en runners
+macOS de GitHub con Xcode 16.0 y el KDK de macOS 13.5, pero
+`tools/ci-patch-dxb-7195.sh` fuerza el clon del tag `xnu-7195.141.2` y aplica
+`xnu-7195/patches/` en el orden de `ORDER`. Es una build de bring-up: el KDK y
+el toolchain no son los originales de iOS 14, así que el éxito de compilación
+no está garantizado. No se puede disparar desde aquí; se lanza con
+`gh workflow run xnu-7195.yml` en tu fork.
