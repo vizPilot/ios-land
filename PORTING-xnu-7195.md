@@ -46,9 +46,9 @@ El informe completo de la serie heredada está en
 ### 2.1 Serie forward-portada (estado actual)
 
 El set propio vive en `xnu-7195/patches/` y se aplica en el orden de
-`xnu-7195/patches/ORDER` (no numérico). Ahora mismo son **38 parches**:
+`xnu-7195/patches/ORDER` (no numérico). Ahora mismo son **39 parches**:
 la Fase 1 portada + la semilla que ya aplicaba + Fases 2-3 parciales + las
-correcciones de compilación. Resultado medido: **38/38 aplican en secuencia**
+correcciones de compilación. Resultado medido: **39/39 aplican en secuencia**
 sobre `xnu-7195.141.2`.
 
 Eso significa que el árbol de parches es coherente y reproducible, **no** que

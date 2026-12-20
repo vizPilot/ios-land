@@ -56,6 +56,13 @@ replace('kern_support.c', 'workq_kevent(p, &th_addrs, NULL,',
 replace('kern_support.c',
         'panic(__func__ ": thread_set_wq_state failed: %d", error);',
         'panic("%s: thread_set_wq_state failed: %d", __func__, error);', 4)
+# xnu-7195 has no proc_set_workqueue_quantum_offset callback: keep the bounds
+# clipping, drop the callback (the offset simply stays zero).
+replace('kern_support.c',
+        'pthread_kern->proc_set_workqueue_quantum_offset) {', '0) {', 1)
+replace('kern_support.c',
+        'pthread_kern->proc_set_workqueue_quantum_offset(p, data.wq_quantum_expiry_offset);',
+        'data.wq_quantum_expiry_offset = 0; (void)p;', 1)
 PY
 
 # Kernel builds use -nostdinc. Carry the real SDK target definitions beside
